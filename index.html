@@ -209,7 +209,7 @@ DB.extra=DB.extra||[];
 function attachMeter(m){const o=OBJECTS.find(x=>x.id===m.oid);if(!o)return;METERS[m.id]=m;let a=o.apts.find(x=>x.n===m.apt);if(!a){a={n:m.apt,meters:[]};o.apts.push(a);o.apts.sort((x,y)=>String(x.n).localeCompare(String(y.n),'lv',{numeric:true}));}if(!a.meters.includes(m))a.meters.push(m);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){/* bildes par lielu — saglabā bez tām */DB.queue.forEach(q=>delete q.thumb);localStorage.setItem(KEY,JSON.stringify(DB));}}
 DB.extra.forEach(attachMeter);
-const S={view:'objs',oid:null,q:'',filter:'all',draft:null,cam:{auto:true,demo:REAL?'ai':'match',found:false},sheet:null,err:'',loading:false};
+const S={view:'objs',oid:null,q:'',filter:'all',draft:null,cam:{auto:true,demo:tok()?'ai':'match',found:false},sheet:null,err:'',loading:false};
 const obj=id=>OBJECTS.find(o=>o.id===id);
 let ME={admin:false},BOOTED=false;
 function applyBoot(j){ME=j.me||ME;const keep=Object.fromEntries(OBJECTS.map(o=>[o.id,o]));OBJECTS.length=0;
@@ -292,7 +292,7 @@ function vObj(){
  if(S.loading)return `<div class="scroll">${head(o.addr,'Ielādē…')}<div class="card" style="align-items:center;padding:32px"><span class="spin dk"></span><span class="s13">Ielādē skaitītājus…</span></div></div>`;
  const ms=meters(o),d=ms.filter(isDone).length,nx=nextMeter(o.id),pr=problems(o).length,qn=qFor(o.id).length;
  if(!ms.length)return `<div class="scroll">${head(o.addr,'Nav skaitītāju')}<div class="card" style="align-items:center;text-align:center;padding:28px;gap:8px">${ico('hash',28,'var(--i3)')}<b class="t15">Šim objektam vēl nav skaitītāju</b><span class="s13">Pievieno pa vienam (vari uzreiz nofotografēt) vai administrators importē sarakstu no Excel.</span></div></div>
- <div class="cta"><button class="btn" data-act="addnew">${ico('plus',18,'#fff',2.2)}Pievienot skaitītāju</button></div>`;
+ <div class="cta"><div class="row g8"><button class="btn light grow" data-act="addnew">${ico('plus',18,'currentColor',2.2)}Ar roku</button><button class="btn grow" data-act="freescan">${ico('camera',18,'#fff',2.2)}Skenēt</button></div></div>`;
  const F={all:['Visi',()=>1],todo:['Nenolasīti '+(ms.length-d),m=>!isDone(m)],water:['Ūdens',m=>m.kind==='cold'||m.kind==='hot'],heat:['Siltums',m=>m.kind==='heat'],el:['Elektrība',m=>m.kind==='el'],prob:['Problēmas',m=>problems(o).includes(m)]};
  const flt=F[S.filter][1];
  const apts=o.apts.map(a=>({a,ms:a.meters.filter(flt)})).filter(x=>x.ms.length);
@@ -313,7 +313,7 @@ function vObj(){
 let stream=null,camTimers=[];
 function stopCam(){camTimers.forEach(clearTimeout);camTimers=[];if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
 function vCam(){
- const m=METERS[S.cam.mid];const o=obj(m.oid),ms=meters(o),d=ms.filter(isDone).length;
+ const m=METERS[S.cam.mid]||{oid:S.cam.oid,kind:'cold',apt:'?',sn:'',prev:null,avg:null,free:1};const o=obj(m.oid),ms=meters(o),d=ms.filter(isDone).length;
  const AI=S.cam.demo==='ai',pv=m.prev??100,av=m.avg||1,expect=S.cam.demo==='anom'?pv-av*1.7:pv+av;
  return `<div class="cam ${S.cam.found?'found':''}" id="cam">
   <div class="sim"></div>${AI?'<p class="nocam" id="nocam" hidden>Kamera nav pieejama — izvēlies bildi ar pogu «Bilde»</p>':`<div class="pipe"></div>
@@ -322,8 +322,8 @@ function vCam(){
   <svg class="corners" viewBox="0 0 320 320" fill="none" aria-hidden="true"><path d="M2 44V16A14 14 0 0 1 16 2h28M276 2h28a14 14 0 0 1 14 14v28M318 276v28a14 14 0 0 1-14 14h-28M44 318H16A14 14 0 0 1 2 304v-28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
   <div class="det sn" style="left:calc(50% - 82px);top:calc(50% - 99px);width:164px;height:28px"></div>
   <div class="det" style="left:calc(50% - 108px);top:calc(50% - 72px);width:216px;height:46px"></div>
-  <div class="ctop"><button class="circ" data-act="closecam" aria-label="Aizvērt">${ico('x',20)}</button><div class="ctitle"><b>${esc(o.addr.split(',')[0])} · dz. ${esc(m.apt)}</b><span>${KIND[m.kind].n} · ${d} / ${ms.length}</span></div><button class="circ" data-act="torch" aria-label="Zibspuldze">${ico('zap',20)}</button></div>
-  <div class="cmid"><div class="seg sm" aria-label="Režīms" ${REAL?'hidden':''}><button class="${AI?'on':''}" data-act="demo" data-v="ai">AI</button><button class="${S.cam.demo==='match'?'on':''}" data-act="demo" data-v="match">Sakrīt</button><button class="${S.cam.demo==='mis'?'on':''}" data-act="demo" data-v="mis">Nesakrīt</button><button class="${S.cam.demo==='anom'?'on':''}" data-act="demo" data-v="anom">Anomālija</button></div><span class="s12" style="color:#b4bdb8">${AI?'AI nolasa sērijas nr. un rādījumu no bildes':'Demo: atpazīšana simulēta'}</span></div>
+  <div class="ctop"><button class="circ" data-act="closecam" aria-label="Aizvērt">${ico('x',20)}</button><div class="ctitle"><b>${esc(o.addr.split(',')[0])}${m.free?'':' · dz. '+esc(m.apt)}</b><span>${m.free?'Jebkurš skaitītājs':KIND[m.kind].n+' · '+d+' / '+ms.length}</span></div><button class="circ" data-act="torch" aria-label="Zibspuldze">${ico('zap',20)}</button></div>
+  <div class="cmid"><div class="seg sm" aria-label="Režīms" ${REAL?'style="display:none"':''}><button class="${AI?'on':''}" data-act="demo" data-v="ai">AI</button><button class="${S.cam.demo==='match'?'on':''}" data-act="demo" data-v="match">Sakrīt</button><button class="${S.cam.demo==='mis'?'on':''}" data-act="demo" data-v="mis">Nesakrīt</button><button class="${S.cam.demo==='anom'?'on':''}" data-act="demo" data-v="anom">Anomālija</button></div><span class="s12" style="color:#b4bdb8">${AI?'AI nolasa sērijas nr. un rādījumu no bildes':'Demo: atpazīšana simulēta'}</span></div>
   <div class="hint" id="hint">${AI?`<span class="pill" style="background:#2a312e;color:#fff">Notēmē skaitītāju un spied pogu</span>`:S.cam.found?`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}Atpazīts — turiet stabili</span>`:`<span class="pill" style="background:#2a312e;color:#fff">Meklē skaitītāju…</span>`}</div>
   <div class="modes" ${AI?'hidden':''}><div class="seg"><button class="${S.cam.auto?'on':''}" data-act="auto" data-v="1">Automātiski</button><button class="${S.cam.auto?'':'on'}" data-act="auto" data-v="0">Ar pogu</button></div></div>
   <div class="cbot"><button class="side" data-act="manual"><span class="circ">${ico('pen',20)}</span>Ar roku</button><button class="shutter" data-act="shoot" aria-label="Uzņemt"></button>${AI?`<label class="side" style="cursor:pointer"><span class="circ">${ico('image',20)}</span>Bilde<input type="file" accept="image/*" id="gal" hidden></label>`:`<button class="side" data-act="skip"><span class="circ">${ico('chevR',20)}</span>Izlaist</button>`}</div>
@@ -335,19 +335,26 @@ function startCam(){
   if(S.cam.auto)camTimers.push(setTimeout(()=>shoot(),900));},1300));};
  if(stream){v.srcObject=stream;v.style.display='block';go();return;}
  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!S.cam.noCam){
-  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false}).then(s=>{if(S.view!=='cam'){s.getTracks().forEach(t=>t.stop());return;}stream=s;const vv=$('#vid');if(vv){vv.srcObject=s;vv.style.display='block';}go();}).catch(()=>{S.cam.noCam=true;const n=$('#nocam');if(n)n.hidden=false;go();});
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440},advanced:[{focusMode:'continuous'}]},audio:false}).then(s=>{if(S.view!=='cam'){s.getTracks().forEach(t=>t.stop());return;}stream=s;const vv=$('#vid');if(vv){vv.srcObject=s;vv.style.display='block';}go();}).catch(()=>{S.cam.noCam=true;const n=$('#nocam');if(n)n.hidden=false;go();});
  }else{const n=$('#nocam');if(n)n.hidden=false;go();}
  $('#gal')?.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>shrink(r.result,1600,.85).then(shootAI);r.readAsDataURL(f);});
 }
 function grabThumb(){const v=$('#vid');if(!stream||!v||!v.videoWidth)return null;const c=document.createElement('canvas');const w=320,h=Math.round(v.videoHeight/v.videoWidth*w);c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);return c.toDataURL('image/jpeg',.6);}
 // demo: viens cipars nolasīts kļūdaini — tā, lai šāda nr. datubāzē nav
 function mangle(sn){const all=new Set(Object.values(METERS).map(m=>m.sn));const i=sn.length-1;for(const k of [4,3,7,1,6]){const s=sn.slice(0,i)+((+sn[i]+k)%10);if(!all.has(s))return s;}return sn.slice(0,i-1)+'99';}
+// AI bilde: tikai rāmja apgabals (+ rezerve), lai cipari ir pēc iespējas lielāki
+function grabCrop(max,q){const v=$('#vid'),cam=$('#cam');if(!stream||!v||!v.videoWidth||!cam)return null;
+ const W=cam.clientWidth,H=cam.clientHeight,vw=v.videoWidth,vh=v.videoHeight,k=Math.max(W/vw,H/vh),ox=(W-vw*k)/2,oy=(H-vh*k)/2;
+ const side=Math.min(W,H,310*1.45),cx=W/2,cy=H/2-7;
+ let x=(cx-side/2-ox)/k,y=(cy-side/2-oy)/k,sw=side/k,sh=side/k;x=Math.max(0,x);y=Math.max(0,y);sw=Math.min(sw,vw-x);sh=Math.min(sh,vh-y);
+ const z=Math.min(1,max/Math.max(sw,sh));const c=document.createElement('canvas');c.width=Math.round(sw*z);c.height=Math.round(sh*z);
+ c.getContext('2d').drawImage(v,x,y,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q);}
 function grabFrame(max,q){const v=$('#vid');if(!stream||!v||!v.videoWidth)return null;const k=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q);}
 function shrink(src,max,q=.6){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q));};im.onerror=()=>no(new Error('Bildi nevar nolasīt'));im.src=src;});}
 let aiBusy=false;
 async function shootAI(src){
  if(aiBusy||S.view!=='cam')return;
- const full=src||grabFrame(1600,.85);if(!full)return toast('Kamera nav pieejama — izvēlies bildi');
+ const full=src||grabCrop(1568,.9)||grabFrame(1600,.85);if(!full)return toast('Kamera nav pieejama — izvēlies bildi');
  if(!tok())return toast('AI strādā tikai portālā: vaitkevix.cloud/sh/#skait');
  aiBusy=true;if(!src)P.insertAdjacentHTML('beforeend','<div class="flash"></div>');const b=$('#busy');if(b)b.hidden=false;
  try{
@@ -362,7 +369,7 @@ const nd=s=>String(s||'').replace(/\D/g,'');
 function aiResult(j,thumb){
  if(S.view!=='cam')return;
  if(!j.meter&&!j.serial&&!j.reading)return toast(j.note||'Skaitītājs nav atpazīts — pietuvini un mēģini vēlreiz');
- const m0=METERS[S.cam.mid],o=obj(m0.oid),sn=j.serial||'',k=nd(sn);
+ const m0=METERS[S.cam.mid]||{oid:S.cam.oid},o=obj(m0.oid),sn=j.serial||'',k=nd(sn);
  const hit=k.length>=4&&meters(o).find(m=>nd(m.sn)===k);
  const other=!hit&&k.length>=4&&Object.values(METERS).find(m=>nd(m.sn)===k);
  let val=j.reading&&!/\?/.test(j.reading)?parseFloat(j.reading):null;if(val!=null&&isNaN(val))val=null;
@@ -427,7 +434,7 @@ function vMis(){
  if(D.sel===undefined)D.sel=cands[0]?.m.id||null;
  const hl=(sn)=>{let j=0;return[...sn].map(c=>{if(!/\d/.test(c))return c;const bad=c!==ds[j++];return bad?`<em>${c}</em>`:c;}).join('');};
  return `<div class="scroll">
- ${head('Sērijas nr. nesakrīt',o.addr,'obj')}
+ ${head(meters(o).length?'Sērijas nr. nesakrīt':'Jauns skaitītājs',o.addr,'obj')}
  <div class="photo">${D.thumb?`<img src="${D.thumb}" alt="Uzņemtā bilde">`:''}<div class="box w" style="max-width:100%"><b style="font:700 18px var(--mono);color:#fff;word-break:break-all">Nr. ${esc(D.sn)}</b></div><span class="pill" style="background:#f0b44c;color:#2a1c00">Drošums ${D.conf}%</span>${D.val!=null?`<span class="m12" style="color:#b4bdb8">Rādījums ${esc(D.ai&&D.ai.reading||String(D.val))}</span>`:''}</div>
  <div class="card warnb" style="padding:16px"><div class="row" style="align-items:flex-start">${ico('alert',24,'var(--warnT)',2.2)}<div class="col grow" style="gap:4px"><b style="font-size:16px;font-weight:800">${ds?'Šāda skaitītāja objektā nav':'Sērijas nr. nav salasāms'}</b><span style="font-size:14px;font-weight:500;color:#5e4310">${ds?`${esc(D.sn)} nav ${esc(o.addr)}. Kļūdains cipars, nomainīts vai vēl nereģistrēts skaitītājs?`:'Izvēlies skaitītāju vai pārfotografē tuvāk sērijas numuram.'}</span></div></div></div>
  <div class="row between"><b class="t15" style="font-weight:800">Līdzīgākie šajā objektā</b><span class="s13">izvēlies</span></div>
@@ -568,8 +575,8 @@ function render(){
  if(S.view==='imp')bindImp();
  if(S.view==='objs')$('#q').addEventListener('input',e=>{S.q=e.target.value;$('#olist').innerHTML=objList();});
 }
-function openCam(mid){S.cam={...S.cam,mid,found:false};S.sheet=null;go('cam');}
-function scan(){const oid=S.oid&&obj(S.oid)&&(!REAL||obj(S.oid).loaded)?S.oid:OBJECTS.find(o=>(!REAL||o.loaded)&&nextMeter(o.id))?.id;if(!oid)return toast(REAL?'Vispirms atver objektu':'Viss nolasīts');S.oid=oid;const m=nextMeter(oid);if(!m){toast('Šajā objektā viss nolasīts');return go('sum');}openCam(m.id);}
+function openCam(mid,oid){S.cam={...S.cam,mid,oid:oid||(METERS[mid]||{}).oid||S.oid,found:false};S.sheet=null;go('cam');}
+function scan(){const oid=S.oid&&obj(S.oid)&&(!REAL||obj(S.oid).loaded)?S.oid:OBJECTS.find(o=>(!REAL||o.loaded)&&nextMeter(o.id))?.id;if(!oid){if(REAL&&S.oid&&obj(S.oid)&&obj(S.oid).loaded)return openCam(null,S.oid);return toast(REAL?'Vispirms atver objektu':'Viss nolasīts');}S.oid=oid;const m=nextMeter(oid);if(!m){toast('Šajā objektā viss nolasīts');return go('sum');}openCam(m.id);}
 function confirm(){
  const D=S.draft,m=METERS[D.mid];if(D.val==null)return;
  const an=anomaly(m,D.val);const note=an?(D.note.trim()||an.h):(D.note.trim()||'');
@@ -625,14 +632,15 @@ P.addEventListener('click',e=>{
  case 'demo':S.cam.demo=v;stopCam();S.cam.found=false;render();break;
  case 'auto':S.cam.auto=v==='1';P.querySelectorAll('.modes button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(S.cam.auto&&S.cam.found)camTimers.push(setTimeout(shoot,600));break;
  case 'shoot':shoot();break;
- case 'manual':{const m=METERS[S.cam.mid];stopCam();S.draft={oid:m.oid,mid:m.id,target:m.id,sn:m.sn,val:null,conf:100,manual:true,note:''};go('check');break;}
- case 'skip':{const m=METERS[S.cam.mid];const nx=nextMeter(m.oid,m.id);if(nx){stopCam();openCam(nx.id);}else toast('Citu nenolasītu nav');break;}
- case 'retake':openCam(S.draft.target||S.draft.mid);break;
+ case 'manual':{const m=METERS[S.cam.mid];if(!m){toast('Vispirms nofotografē vai pievieno skaitītāju');break;}stopCam();S.draft={oid:m.oid,mid:m.id,target:m.id,sn:m.sn,val:null,conf:100,manual:true,note:''};go('check');break;}
+ case 'skip':{const m=METERS[S.cam.mid];if(!m)break;const nx=nextMeter(m.oid,m.id);if(nx){stopCam();openCam(nx.id);}else toast('Citu nenolasītu nav');break;}
+ case 'retake':openCam(S.draft.target||S.draft.mid,S.draft.oid);break;
  case 'confirm':confirm();break;
  case 'replaced':S.sheet={t:'newsn',mid:S.draft.mid,sn:''};render();break;
  case 'sel':S.draft.sel=v;render();break;
  case 'pick':S.sheet={t:'pick'};render();break;
  case 'addm':S.sheet={t:'addm'};render();break;
+ case 'freescan':S.draft=null;openCam(null,S.oid);break;
  case 'addnew':S.draft=null;S.sheet={t:'addm',oid:S.oid};render();break;
  case 'addmok':{const apt=REAL?$('#am_apt').value.trim():parseInt($('#am_apt').value,10),kind=$('#am_kind').value,sn=$('#am_sn').value.trim();if(REAL?!apt:!(apt>0))return toast('Ievadi dzīvokļa nr.');if(!sn)return toast('Ievadi sērijas nr.');
   if(REAL){const oid=S.sheet.oid||S.draft.oid,place=($('#am_pl')||{}).value||'';b.disabled=true;
