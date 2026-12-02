@@ -387,7 +387,7 @@ async function liveLoop(){
  liveStatus(livePill('Meklē skaitītāju…'));
  const active=()=>!done&&S.view==='cam'&&stream&&S.cam.demo==='ai';
  const handle=(n,g,j)=>{
-  if(!active()||aiBusy||n<shown)return;shown=n;tries=j.meter?0:tries+1;
+  if(!active()||aiBusy||n<shown)return;shown=n;tries=j.meter?0:tries+1;if(j.brand)S.cam.brand=j.brand;
   const m=j.matched?liveMeters().find(x=>x.sn===j.serial):(j.serial&&nd(j.serial).length>=6?liveMeters().find(x=>nd(x.sn)===nd(j.serial)):null)||null;
   liveDraw(g,j,m);
   if(m&&m.id===liveHold.id&&Date.now()<liveHold.until)return;   // tikko saglabāts — uzraksts «Saglabāts» paliek redzams
@@ -398,7 +398,7 @@ async function liveLoop(){
    if(sure||twice){
     const v0=parseFloat(j.reading),val=m.kind==='el'?Math.round(v0):r3(v0);
     if(anomaly(m,val)){done=true;liveAccept(m,j);return;}            // aizdomīgs — uz pārbaudes ekrānu
-    liveSave(m,val,g);prev=null;tries=0;unknown=0;return;}             // nepārtraukti: saglabā un skenē tālāk
+    liveSave(m,val,g,j);prev=null;tries=0;unknown=0;return;}             // nepārtraukti: saglabā un skenē tālāk
    prev={mid:m.id,r:j.reading};liveStatus(livePill(`Nr. ${esc(m.sn)} · dz. ${esc(m.apt)} — pārbauda vēlreiz…`,'#7fd1ae','#0d1210'));}
   else{prev=null;
    if(m)liveStatus(livePill(`Nr. ${esc(m.sn)} · dz. ${esc(m.apt)} — pietuvini ciparus`,'#7fd1ae','#0d1210'));
@@ -416,7 +416,7 @@ async function liveLoop(){
   if(aiBusy||inflight>=2||Date.now()-lastSend<gap){await sleep(80);continue;}
   const g=cropGeo(768);if(!g){await sleep(300);continue;}
   const n=++seq;inflight++;lastSend=Date.now();
-  api('live',{img:g.c.toDataURL('image/jpeg',.8),anorm:REAL?(S.cam.oid||S.oid||''):'',sns:liveMeters().map(m=>m.sn)})
+  api('live',{img:g.c.toDataURL('image/jpeg',.8),hint:aiHint(),anorm:REAL?(S.cam.oid||S.oid||''):'',sns:liveMeters().map(m=>m.sn)})
    .then(j=>handle(n,g,j))
    .catch(e=>{if(!active())return;liveStatus(livePill(esc(e.message)));if(/limits|login/i.test(e.message+e.code)){done=true;}else lastSend=Date.now()+1800;})
    .finally(()=>inflight--);
@@ -431,9 +431,10 @@ function liveAutoAdd(j,g){
  DB.extra.push(m);attachMeter(m);save();
  liveSave(m,val,g);
  liveStatus(livePill(`Pievienots: Nr. ${esc(m.sn)} · ${KIND[kind].s} ${fmt(val,kind)} ${KIND[kind].u}`,'#7fd1ae','#0d1210'));}
-function liveSave(m,val,g){
+function liveSave(m,val,g,j){
  const t=document.createElement('canvas'),k=Math.min(1,480/Math.max(g.c.width,g.c.height));t.width=Math.round(g.c.width*k);t.height=Math.round(g.c.height*k);
  t.getContext('2d').drawImage(g.c,0,0,t.width,t.height);
+ if(j&&j.matched&&j.sbox&&j.rbox)sendRef(t.toDataURL('image/jpeg',.8),{serial:m.sn,reading:j.reading,kind:m.kind,brand:j.brand,sbox:j.sbox,rbox:j.rbox});
  pushReading(m,val,t.toDataURL('image/jpeg',.7),'','',false);liveHold={id:m.id,until:Date.now()+2500};
  try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}
  P.insertAdjacentHTML('beforeend','<div class="flash"></div>');setTimeout(()=>P.querySelector('.flash')?.remove(),400);
@@ -445,7 +446,7 @@ function liveSave(m,val,g){
 function liveAccept(m,j){
  const full=grabCrop(1568,.9);let val=parseFloat(j.reading);val=m.kind==='el'?Math.round(val):r3(val);
  stopCam();
- const D={oid:m.oid,mid:m.id,target:S.cam.mid||m.id,sn:m.sn,val,conf:90,thumb:null,note:'',ai:{reading:j.reading,note:''},live:1};
+ const D={oid:m.oid,mid:m.id,target:S.cam.mid||m.id,sn:m.sn,val,conf:90,thumb:null,note:'',ai:{reading:j.reading,note:'',serial:j.serial,brand:j.brand},live:1};
  S.draft=D;go('check');
  if(full)shrink(full,480).then(t=>{if(S.draft===D){D.thumb=t;const ph=P.querySelector('.photo');if(ph&&!ph.querySelector('img'))ph.insertAdjacentHTML('afterbegin',`<img src="${t}" alt="Uzņemtā bilde">`);}});}
 function liveDraw(g,j,m){const cv=$('#ocr');if(!cv)return;const dpr=window.devicePixelRatio||1;
@@ -469,7 +470,7 @@ async function shootAI(src){
  aiBusy=true;if(!src)P.insertAdjacentHTML('beforeend','<div class="flash"></div>');const b=$('#busy');if(b)b.hidden=false;
  try{
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
-  const r=await fetch(API+'?t='+encodeURIComponent(tok()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'read',img:full,seen:S.cam.seen||'',anorm:REAL?(S.cam.oid||S.oid||''):'',sns:(()=>{const o=obj((METERS[S.cam.mid]||{}).oid||S.cam.oid||S.oid);return o?meters(o).map(m=>m.sn):[];})()}),signal:ac.signal}).catch(e=>{throw new Error(e.name==='AbortError'?'AI neatbildēja — mēģini vēlreiz':'Nav savienojuma');}).finally(()=>clearTimeout(tm));
+  const r=await fetch(API+'?t='+encodeURIComponent(tok()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'read',img:full,hint:aiHint(),seen:S.cam.seen||'',anorm:REAL?(S.cam.oid||S.oid||''):'',sns:(()=>{const o=obj((METERS[S.cam.mid]||{}).oid||S.cam.oid||S.oid);return o?meters(o).map(m=>m.sn):[];})()}),signal:ac.signal}).catch(e=>{throw new Error(e.name==='AbortError'?'AI neatbildēja — mēģini vēlreiz':'Nav savienojuma');}).finally(()=>clearTimeout(tm));
   const j=await r.json().catch(()=>({ok:false,error:'Serveris neatbildēja ('+r.status+')'}));
   if(!j.ok)throw new Error(j.error||'Neizdevās nolasīt');
   aiResult(j,await shrink(full,480));
@@ -477,6 +478,15 @@ async function shootAI(src){
  finally{aiBusy=false;const b2=$('#busy');if(b2)b2.hidden=true;}
 }
 const nd=s=>String(s||'').replace(/\D/g,'');
+/* AI paraugi (mācīšanās): apstiprinātu nolasījumu bilde + pareizā atbilde → serverim; AI tos rāda kā piemēru tāda paša tipa skaitītājiem */
+function aiHint(){return{kind:(METERS[S.cam.mid]||{}).kind||'',brand:S.cam.brand||''};}
+function sendRef(img,r){if(!tok()||!img)return;
+ const key=String(r.brand||'').toLowerCase()+'|'+r.kind;let L={};try{L=JSON.parse(localStorage.getItem('skait_refsent')||'{}');}catch(e){}
+ if(!r.fix&&L[key]&&Date.now()-L[key]<3*864e5)return;   // šim tipam paraugs nesen jau aizsūtīts
+ api('ref',Object.assign({img},r)).then(()=>{L[key]=Date.now();try{localStorage.setItem('skait_refsent',JSON.stringify(L));}catch(e){}}).catch(()=>{});}
+async function openRefs(){S.sheet={t:'refs',load:true};render();
+ try{const j=await api('refs');if(S.sheet&&S.sheet.t==='refs'){S.sheet={t:'refs',list:j.refs||[]};render();}}
+ catch(e){if(S.sheet&&S.sheet.t==='refs'){S.sheet={t:'refs',err:e.message};render();}}}
 function aiResult(j,thumb){
  if(S.view!=='cam')return;
  if(!j.meter&&!j.serial&&!j.reading)return toast(j.note||'Skaitītājs nav atpazīts — pietuvini un mēģini vēlreiz');
@@ -663,15 +673,23 @@ function sheetHTML(){const sh=S.sheet;if(!sh)return'';
   <span class="fl">Sērijas nr.</span><input id="am_sn" class="card" style="padding:14px;font:700 17px var(--mono);outline:none" value="${esc(nd(D.sn)?D.sn:'')}" autocomplete="off">
   ${REAL?'<span class="fl">Vieta (nav obligāti)</span><input id="am_pl" class="card" style="padding:14px;font-size:16px;outline:none" placeholder="piem. vannas istaba" autocomplete="off">':''}
   <button class="btn" data-act="addmok">${ico('check',18,'#fff',2.4)}${S.draft?'Pievienot un nolasīt':'Pievienot un skenēt'}</button></div></div>`;}
+ if(sh.t==='refs'){const L=sh.list||[];
+  return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="AI paraugi" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">AI paraugi</b>
+  <span class="s13">Kad apstiprini nolasījumu, bilde ar pareizo nr. un rādījumu kļūst par paraugu šim skaitītāju tipam (pa vienam katram ražotājam un veidam). AI to redz kopā ar katru jauno bildi un tāpēc zina, kur meklēt nr. un ciparus. Ja paraugs ir kļūdains, izņem to.</span>
+  ${sh.load?'<span class="s13">Ielādē…</span>':sh.err?`<span class="s13" style="color:var(--errT)">${esc(sh.err)}</span>`:!L.length?'<span class="s13">Paraugu vēl nav — tie rodas paši, apstiprinot nolasījumus.</span>':''}
+  <div class="col" style="gap:8px;max-height:52vh;overflow:auto">${L.map(r=>`<div class="card" style="display:flex;flex-direction:row;gap:10px;padding:8px;align-items:center;text-align:left"><img src="${esc(r.src)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;background:var(--s2)"><span class="grow" style="display:flex;flex-direction:column;min-width:0;align-items:flex-start;gap:2px"><b style="font-size:14px">${esc(r.brand||'Ražotājs nav zināms')} · ${KIND[r.kind]?KIND[r.kind].s:esc(r.kind)}</b><span class="s12" style="font-family:var(--mono)">Nr. ${esc(r.serial)} · ${esc(r.reading)}</span><span class="s12">${esc(r.t)}${r.fix?' · labots ar roku':''}</span></span><button class="circ" data-act="refdel" data-v="${esc(r.id)}" aria-label="Izņemt paraugu">${ico('x',18)}</button></div>`).join('')}</div>
+  <button class="btn" data-act="closesheet">Aizvērt</button></div></div>`;}
  if(sh.t==='menu'&&REAL){
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="Izvēlne" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">${esc(ME.name||'Skaitītāji')}</b><span class="s13">Rādījumi saglabājas serverī (Mājas lieta → skaitītāju vēsture). Bez interneta tie gaida rindā telefonā.</span>
   <button class="opt" data-act="reload">${ico('refresh',20)}<span class="grow">Atjaunot datus</span></button>
   <button class="opt" data-act="teston">${ico('swap',20)}<span class="col grow"><span>Testa vide</span><span class="s12">Izdomāti dati, serverī nekas netiek saglabāts</span></span></button>
+  <button class="opt" data-act="refs">${ico('image',20)}<span class="col grow"><span>AI paraugi</span><span class="s12">Apstiprinātas bildes, no kurām AI mācās</span></span></button>
   ${ME.admin?`<button class="opt" data-act="imp">${ico('download',20)}<span class="col grow"><span>Importēt skaitītājus</span><span class="s12">Excel vai CSV: adrese, dzīvoklis, veids, sērijas nr.</span></span></button>`:''}
   <span class="s12" style="text-align:center;margin-top:6px">© VAITKEVIX, SIA</span></div></div>`;}
  if(sh.t==='menu'){
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="Izvēlne" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">Testa vide</b><span class="s13">Dati ir izdomāti un glabājas tikai šajā pārlūkā — serverī nekas netiek saglabāts. Režīmā «AI» sērijas nr. un rādījumu nolasa no īstas bildes${tok()?'':' (vajag portāla sesiju)'}; «Sakrīt», «Nesakrīt», «Anomālija» simulē atpazīšanu.</span>
   ${tok()?`<button class="opt" data-act="testoff">${ico('cloud',20)}<span class="grow">Atpakaļ uz īstiem datiem</span></button>`:''}
+  ${tok()?`<button class="opt" data-act="refs">${ico('image',20)}<span class="col grow"><span>AI paraugi</span><span class="s12">Apstiprinātas bildes, no kurām AI mācās</span></span></button>`:''}
   <button class="opt" data-act="online">${ico(DB.online?'cloudOff':'cloud',20)}<span class="grow">${DB.online?'Simulēt bezsaisti':'Atjaunot savienojumu'}</span></button>
   <button class="opt" data-act="reset">${ico('undo',20)}<span class="grow">Atiestatīt demo datus</span></button>
   <span class="s12" style="text-align:center;margin-top:6px">© VAITKEVIX, SIA</span></div></div>`;}
@@ -692,6 +710,8 @@ function openCam(mid,oid){S.cam={...S.cam,seen:'',mid,oid:oid||(METERS[mid]||{})
 function scan(){const oid=S.oid&&obj(S.oid)&&(!REAL||obj(S.oid).loaded)?S.oid:OBJECTS.find(o=>(!REAL||o.loaded)&&nextMeter(o.id))?.id;if(!oid){if(REAL&&S.oid&&obj(S.oid)&&obj(S.oid).loaded)return openCam(null,S.oid);return toast(REAL?'Vispirms atver objektu':'Viss nolasīts');}S.oid=oid;const m=nextMeter(oid);if(!m){toast('Šajā objektā viss nolasīts');return go('sum');}openCam(m.id);}
 function confirm(){
  const D=S.draft,m=METERS[D.mid];if(D.val==null)return;
+ if(D.ai&&D.thumb&&!D.newSn){const ar=parseFloat(String(D.ai.reading||'').replace(/\?+$/,'')),fix=isNaN(ar)||Math.abs(ar-D.val)>1e-6||nd(D.ai.serial)!==nd(m.sn);
+  sendRef(D.thumb,{serial:m.sn,reading:fix?String(D.val):String(D.ai.reading).replace(/\?+$/,''),kind:m.kind,brand:D.ai.brand||S.cam.brand,fix});}
  const an=anomaly(m,D.val);const note=an?(D.note.trim()||an.h):(D.note.trim()||'');
  pushReading(m,D.val,D.thumb,note,D.newSn,D.manual);
  const nx=nextMeter(m.oid);S.draft=null;
@@ -780,6 +800,8 @@ P.addEventListener('click',e=>{
  case 'pdf':pdf();break;
  case 'send':toast(REAL?'Rādījumi jau ir serverī — Mājas lietā redzami pie objekta':'Prototipā netiek sūtīts — būs e-pasts pārvaldniekam');break;
  case 'menu':S.sheet={t:'menu'};render();break;
+ case 'refs':openRefs();break;
+ case 'refdel':api('refdel',{id:v}).then(()=>{toast('Paraugs izņemts');openRefs();}).catch(e=>toast(e.message));break;
  case 'reset':localStorage.removeItem(KEY);location.reload();break;
  case 'teston':localStorage.setItem('skait_test','1');location.reload();break;
  case 'testoff':localStorage.removeItem('skait_test');location.reload();break;
