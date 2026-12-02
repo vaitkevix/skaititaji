@@ -110,6 +110,8 @@ textarea{width:100%;background:#fff;border-radius:18px;padding:14px;font-size:15
 .det{position:absolute;border-radius:8px;border:2.5px solid #7fd1ae;background:rgba(127,209,174,.12);opacity:0;transition:opacity .25s}
 .det.sn{border-color:#c9bdf5;background:rgba(201,189,245,.12)}
 .found .det{opacity:1}
+.ocrc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.ocrst{position:absolute;left:50%;transform:translateX(-50%);top:calc(112px + env(safe-area-inset-top));z-index:3;white-space:nowrap}
 .corners{position:absolute;left:50%;top:calc(50% - 7px);width:310px;height:310px;margin:-155px 0 0 -155px;transition:transform .3s}
 .found .corners{transform:scale(.97)}
 .ctop{position:absolute;left:20px;right:20px;top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -324,14 +326,15 @@ function vCam(){
   <div class="det" style="left:calc(50% - 108px);top:calc(50% - 72px);width:216px;height:46px"></div>
   <div class="ctop"><button class="circ" data-act="closecam" aria-label="Aizvērt">${ico('x',20)}</button><div class="ctitle"><b>${esc(o.addr.split(',')[0])}${m.free?'':' · dz. '+esc(m.apt)}</b><span>${m.free?'Jebkurš skaitītājs':KIND[m.kind].n+' · '+d+' / '+ms.length}</span></div><button class="circ" data-act="torch" aria-label="Zibspuldze">${ico('zap',20)}</button></div>
   <div class="cmid"><div class="seg sm" aria-label="Režīms" ${REAL?'style="display:none"':''}><button class="${AI?'on':''}" data-act="demo" data-v="ai">AI</button><button class="${S.cam.demo==='match'?'on':''}" data-act="demo" data-v="match">Sakrīt</button><button class="${S.cam.demo==='mis'?'on':''}" data-act="demo" data-v="mis">Nesakrīt</button><button class="${S.cam.demo==='anom'?'on':''}" data-act="demo" data-v="anom">Anomālija</button></div><span class="s12" style="color:#b4bdb8">${AI?'AI nolasa sērijas nr. un rādījumu no bildes':'Demo: atpazīšana simulēta'}</span></div>
-  <div class="hint" id="hint">${AI?`<span class="pill" style="background:#2a312e;color:#fff">Notēmē skaitītāju un spied pogu</span>`:S.cam.found?`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}Atpazīts — turiet stabili</span>`:`<span class="pill" style="background:#2a312e;color:#fff">Meklē skaitītāju…</span>`}</div>
+  <div class="hint" id="hint">${AI?`<span class="pill" style="background:#2a312e;color:#fff">Turi skaitītāju rāmī — uzņems pats</span>`:S.cam.found?`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}Atpazīts — turiet stabili</span>`:`<span class="pill" style="background:#2a312e;color:#fff">Meklē skaitītāju…</span>`}</div>
   <div class="modes" ${AI?'hidden':''}><div class="seg"><button class="${S.cam.auto?'on':''}" data-act="auto" data-v="1">Automātiski</button><button class="${S.cam.auto?'':'on'}" data-act="auto" data-v="0">Ar pogu</button></div></div>
   <div class="cbot"><button class="side" data-act="manual"><span class="circ">${ico('pen',20)}</span>Ar roku</button><button class="shutter" data-act="shoot" aria-label="Uzņemt"></button>${AI?`<label class="side" style="cursor:pointer"><span class="circ">${ico('image',20)}</span>Bilde<input type="file" accept="image/*" id="gal" hidden></label>`:`<button class="side" data-act="skip"><span class="circ">${ico('chevR',20)}</span>Izlaist</button>`}</div>
+  ${AI?'<canvas class="ocrc" id="ocr"></canvas><div class="ocrst" id="ocrst"></div>':''}
   <div class="busy" id="busy" hidden><span class="spin"></span>Nolasa…</div>
  </div>`;}
 function startCam(){
  const v=$('#vid');
- const go=()=>{if(S.cam.demo==='ai')return;camTimers.push(setTimeout(()=>{S.cam.found=true;const c=$('#cam');if(c){c.classList.add('found');$('#hint').innerHTML=`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}Atpazīts — turiet stabili</span>`;}
+ const go=()=>{if(S.cam.demo==='ai'){if(stream)liveLoop();return;}camTimers.push(setTimeout(()=>{S.cam.found=true;const c=$('#cam');if(c){c.classList.add('found');$('#hint').innerHTML=`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}Atpazīts — turiet stabili</span>`;}
   if(S.cam.auto)camTimers.push(setTimeout(()=>shoot(),900));},1300));};
  if(stream){v.srcObject=stream;v.style.display='block';go();return;}
  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!S.cam.noCam){
@@ -343,12 +346,62 @@ function grabThumb(){const v=$('#vid');if(!stream||!v||!v.videoWidth)return null
 // demo: viens cipars nolasīts kļūdaini — tā, lai šāda nr. datubāzē nav
 function mangle(sn){const all=new Set(Object.values(METERS).map(m=>m.sn));const i=sn.length-1;for(const k of [4,3,7,1,6]){const s=sn.slice(0,i)+((+sn[i]+k)%10);if(!all.has(s))return s;}return sn.slice(0,i-1)+'99';}
 // AI bilde: tikai rāmja apgabals (+ rezerve), lai cipari ir pēc iespējas lielāki
-function grabCrop(max,q){const v=$('#vid'),cam=$('#cam');if(!stream||!v||!v.videoWidth||!cam)return null;
+function cropGeo(max){const v=$('#vid'),cam=$('#cam');if(!stream||!v||!v.videoWidth||!cam)return null;
  const W=cam.clientWidth,H=cam.clientHeight,vw=v.videoWidth,vh=v.videoHeight,k=Math.max(W/vw,H/vh),ox=(W-vw*k)/2,oy=(H-vh*k)/2;
  const side=Math.min(W,H,310*1.45),cx=W/2,cy=H/2-7;
  let x=(cx-side/2-ox)/k,y=(cy-side/2-oy)/k,sw=side/k,sh=side/k;x=Math.max(0,x);y=Math.max(0,y);sw=Math.min(sw,vw-x);sh=Math.min(sh,vh-y);
  const z=Math.min(1,max/Math.max(sw,sh));const c=document.createElement('canvas');c.width=Math.round(sw*z);c.height=Math.round(sh*z);
- c.getContext('2d').drawImage(v,x,y,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q);}
+ c.getContext('2d').drawImage(v,x,y,sw,sh,0,0,c.width,c.height);
+ // no bildes koordinātēm uz ekrāna koordinātēm
+ return {c,toScr:(bx,by)=>[ox+(x+bx/z)*k,oy+(y+by/z)*k]};}
+function grabCrop(max,q){const g=cropGeo(max);return g?g.c.toDataURL('image/jpeg',q):null;}
+
+/* ---------- tiešā skenēšana: kadrs ik ~1,5 s → Haiku (Worker live) → kontūras ap nr. un rādījumu → pieņem pats ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let liveOn=false;
+function liveStatus(h,act){const e=$('#ocrst');if(e)e.innerHTML=act?`<button class="pill" data-act="${act}" style="background:#2a312e;color:#fff">${h}</button>`:h;}
+const livePill=(t,bg='#2a312e',fg='#fff')=>`<span class="pill" style="background:${bg};color:${fg}">${t}</span>`;
+function liveMeters(){const o=obj((METERS[S.cam.mid]||{}).oid||S.cam.oid||S.oid);return o?meters(o):[];}
+async function liveLoop(){
+ if(liveOn||!tok())return;liveOn=true;let prev=null,tries=0,unknown=0;
+ liveStatus(livePill('Meklē skaitītāju…'));
+ while(S.view==='cam'&&stream&&S.cam.demo==='ai'){
+  if(aiBusy){await sleep(300);continue;}
+  if(tries>=40){liveStatus('Tiešā skenēšana apturēta — pieskaries, lai turpinātu','liveresume');break;}
+  const g=cropGeo(768);if(!g){await sleep(300);continue;}
+  let j;try{j=await api('live',{img:g.c.toDataURL('image/jpeg',.8),anorm:REAL?(S.cam.oid||S.oid||''):'',sns:liveMeters().map(m=>m.sn)});}
+  catch(e){if(S.view!=='cam')break;liveStatus(livePill(esc(e.message)));if(/limits|login/i.test(e.message+e.code))break;await sleep(2500);continue;}
+  if(S.view!=='cam'||!stream)break;if(aiBusy)continue;
+  tries++;
+  const m=j.matched?liveMeters().find(x=>x.sn===j.serial):null;
+  liveDraw(g,j,m);
+  if(m&&j.readingOk){
+   if(prev&&prev.mid===m.id&&prev.r===j.reading){liveAccept(m,j);break;}
+   prev={mid:m.id,r:j.reading};liveStatus(livePill(`Nr. ${esc(m.sn)} · dz. ${esc(m.apt)} — pārbauda vēlreiz…`,'#7fd1ae','#0d1210'));}
+  else{prev=null;
+   if(m)liveStatus(livePill(`Nr. ${esc(m.sn)} · dz. ${esc(m.apt)} — pietuvini ciparus`,'#7fd1ae','#0d1210'));
+   else if(j.meter&&j.serial){unknown++;liveStatus(livePill(`Nr. ${esc(j.serial)} nav šajā objektā — spied pogu`,'#f0b44c','#2a1c00'));}
+   else liveStatus(livePill(j.meter?'Skaitītājs redzams — pietuvini sērijas nr.':'Meklē skaitītāju…'));}
+  await sleep(unknown>=3?1500:250);
+ }
+ liveOn=false;}
+function liveAccept(m,j){
+ const full=grabCrop(1568,.9);let val=parseFloat(j.reading);val=m.kind==='el'?Math.round(val):r3(val);
+ stopCam();
+ const D={oid:m.oid,mid:m.id,target:S.cam.mid||m.id,sn:m.sn,val,conf:90,thumb:null,note:'',ai:{reading:j.reading,note:''},live:1};
+ S.draft=D;go('check');
+ if(full)shrink(full,480).then(t=>{if(S.draft===D){D.thumb=t;const ph=P.querySelector('.photo');if(ph&&!ph.querySelector('img'))ph.insertAdjacentHTML('afterbegin',`<img src="${t}" alt="Uzņemtā bilde">`);}});}
+function liveDraw(g,j,m){const cv=$('#ocr');if(!cv)return;const dpr=window.devicePixelRatio||1;
+ if(cv.width!==Math.round(cv.clientWidth*dpr)){cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);}
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,cv.clientWidth,cv.clientHeight);
+ const W=g.c.width,H=g.c.height;
+ const one=(bx,col,dash,label,lc)=>{if(!bx)return;const[a,b]=g.toScr(bx[0]/1000*W,bx[1]/1000*H),[c,d]=g.toScr(bx[2]/1000*W,bx[3]/1000*H),p=6;
+  x.lineWidth=3;x.strokeStyle=col;x.fillStyle=col.replace(')',',.16)').replace('rgb','rgba');x.setLineDash(dash?[7,5]:[]);
+  x.beginPath();x.roundRect(a-p,b-p,c-a+2*p,d-b+2*p,8);x.fill();x.stroke();
+  if(label){x.setLineDash([]);x.font='700 12px Manrope,sans-serif';const tw=x.measureText(label).width+16,ly=b-p-26<4?d+p+4:b-p-26;
+   x.fillStyle=col;x.beginPath();x.roundRect(a-p,ly,tw,22,11);x.fill();x.fillStyle=lc;x.fillText(label,a-p+8,ly+15);}};
+ one(j.sbox,m?'rgb(127,209,174)':'rgb(255,255,255)',!m,m?'Dz. '+m.apt+' · '+KIND[m.kind].s:(j.serial?'Nr. '+j.serial:''),'#0d1210');
+ one(j.rbox,j.readingOk?'rgb(240,180,76)':'rgb(255,255,255)',!j.readingOk,j.reading?(j.readingOk&&m?fmt(m.kind==='el'?Math.round(+j.reading):+j.reading,m.kind)+' '+KIND[m.kind].u:j.reading):'','#2a1c00');}
 function grabFrame(max,q){const v=$('#vid');if(!stream||!v||!v.videoWidth)return null;const k=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q);}
 function shrink(src,max,q=.6){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q));};im.onerror=()=>no(new Error('Bildi nevar nolasīt'));im.src=src;});}
 let aiBusy=false;
@@ -359,7 +412,7 @@ async function shootAI(src){
  aiBusy=true;if(!src)P.insertAdjacentHTML('beforeend','<div class="flash"></div>');const b=$('#busy');if(b)b.hidden=false;
  try{
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
-  const r=await fetch(API+'?t='+encodeURIComponent(tok()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'read',img:full,anorm:REAL?(S.cam.oid||S.oid||''):'',sns:(()=>{const o=obj((METERS[S.cam.mid]||{}).oid||S.cam.oid||S.oid);return o?meters(o).map(m=>m.sn):[];})()}),signal:ac.signal}).catch(e=>{throw new Error(e.name==='AbortError'?'AI neatbildēja — mēģini vēlreiz':'Nav savienojuma');}).finally(()=>clearTimeout(tm));
+  const r=await fetch(API+'?t='+encodeURIComponent(tok()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'read',img:full,seen:S.cam.seen||'',anorm:REAL?(S.cam.oid||S.oid||''):'',sns:(()=>{const o=obj((METERS[S.cam.mid]||{}).oid||S.cam.oid||S.oid);return o?meters(o).map(m=>m.sn):[];})()}),signal:ac.signal}).catch(e=>{throw new Error(e.name==='AbortError'?'AI neatbildēja — mēģini vēlreiz':'Nav savienojuma');}).finally(()=>clearTimeout(tm));
   const j=await r.json().catch(()=>({ok:false,error:'Serveris neatbildēja ('+r.status+')'}));
   if(!j.ok)throw new Error(j.error||'Neizdevās nolasīt');
   aiResult(j,await shrink(full,480));
@@ -578,7 +631,7 @@ function render(){
  if(S.view==='imp')bindImp();
  if(S.view==='objs')$('#q').addEventListener('input',e=>{S.q=e.target.value;$('#olist').innerHTML=objList();});
 }
-function openCam(mid,oid){S.cam={...S.cam,mid,oid:oid||(METERS[mid]||{}).oid||S.oid,found:false};S.sheet=null;go('cam');}
+function openCam(mid,oid){S.cam={...S.cam,seen:'',mid,oid:oid||(METERS[mid]||{}).oid||S.oid,found:false};S.sheet=null;go('cam');}
 function scan(){const oid=S.oid&&obj(S.oid)&&(!REAL||obj(S.oid).loaded)?S.oid:OBJECTS.find(o=>(!REAL||o.loaded)&&nextMeter(o.id))?.id;if(!oid){if(REAL&&S.oid&&obj(S.oid)&&obj(S.oid).loaded)return openCam(null,S.oid);return toast(REAL?'Vispirms atver objektu':'Viss nolasīts');}S.oid=oid;const m=nextMeter(oid);if(!m){toast('Šajā objektā viss nolasīts');return go('sum');}openCam(m.id);}
 function confirm(){
  const D=S.draft,m=METERS[D.mid];if(D.val==null)return;
@@ -635,6 +688,7 @@ P.addEventListener('click',e=>{
  case 'demo':S.cam.demo=v;stopCam();S.cam.found=false;render();break;
  case 'auto':S.cam.auto=v==='1';P.querySelectorAll('.modes button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(S.cam.auto&&S.cam.found)camTimers.push(setTimeout(shoot,600));break;
  case 'shoot':shoot();break;
+ case 'liveresume':liveLoop();break;
  case 'manual':{const m=METERS[S.cam.mid];if(!m){toast('Vispirms nofotografē vai pievieno skaitītāju');break;}stopCam();S.draft={oid:m.oid,mid:m.id,target:m.id,sn:m.sn,val:null,conf:100,manual:true,note:''};go('check');break;}
  case 'skip':{const m=METERS[S.cam.mid];if(!m)break;const nx=nextMeter(m.oid,m.id);if(nx){stopCam();openCam(nx.id);}else toast('Citu nenolasītu nav');break;}
  case 'retake':openCam(S.draft.target||S.draft.mid,S.draft.oid);break;
