@@ -372,7 +372,9 @@ function aiResult(j,thumb){
  const m0=METERS[S.cam.mid]||{oid:S.cam.oid},o=obj(m0.oid),sn=j.serial||'',k=nd(sn);
  const hit=k.length>=4&&meters(o).find(m=>nd(m.sn)===k);
  const other=!hit&&k.length>=4&&Object.values(METERS).find(m=>nd(m.sn)===k);
- let val=j.reading&&!/\?/.test(j.reading)?parseFloat(j.reading):null;if(val!=null&&isNaN(val))val=null;
+ // «00573.69?» — neskaidrs tikai pēdējais decimālcipars: ņem bez tā (atšķirība ≤ 0,009), lietotājs redz AI piezīmi
+ let rd=String(j.reading||'');if(/^\d+\.\d+\?+$/.test(rd)&&!/\?/.test(rd.replace(/\?+$/,''))){rd=rd.replace(/\?+$/,'');j.note=j.note||'Pēdējais cipars nav skaidrs — pārbaudi';}
+ let val=rd&&!/\?/.test(rd)?parseFloat(rd):null;if(val!=null&&isNaN(val))val=null;
  stopCam();
  const base={oid:o.id,target:m0.id,sn:sn||'nav salasāms',val,conf:j.conf,thumb,note:'',ai:j};
  const fix=(m,v)=>v==null?null:m.kind==='el'?Math.round(v):r3(v);
