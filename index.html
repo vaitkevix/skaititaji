@@ -169,7 +169,8 @@ const parseNum=s=>{s=String(s).replace(/\s/g,'').replace(',','.');return s===''|
 /* ---------- AI nolasīšana: Worker /skait (portāla sesija sh_t) ---------- */
 const API='https://vaitkevix.cloud/sh/api/skait';
 const tok=()=>{try{return localStorage.getItem('sh_t')||'';}catch(e){return'';}};
-const REAL=!!tok();   // portālā — īsti dati no D1; bez sesijas — demo ar izdomātiem datiem
+const TEST=(()=>{try{return localStorage.getItem('skait_test')==='1';}catch(e){return false;}})();
+const REAL=!!tok()&&!TEST;   // portālā — īsti dati no D1; bez sesijas — demo ar izdomātiem datiem
 async function api(action,body={}){
  const r=await fetch(API+'?t='+encodeURIComponent(tok()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action},body))});
  const j=await r.json().catch(()=>null);if(!j){const e=new Error('Serveris neatbildēja ('+r.status+')');e.server=true;throw e;}
@@ -208,7 +209,7 @@ DB.extra=DB.extra||[];
 function attachMeter(m){const o=OBJECTS.find(x=>x.id===m.oid);if(!o)return;METERS[m.id]=m;let a=o.apts.find(x=>x.n===m.apt);if(!a){a={n:m.apt,meters:[]};o.apts.push(a);o.apts.sort((x,y)=>String(x.n).localeCompare(String(y.n),'lv',{numeric:true}));}if(!a.meters.includes(m))a.meters.push(m);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){/* bildes par lielu — saglabā bez tām */DB.queue.forEach(q=>delete q.thumb);localStorage.setItem(KEY,JSON.stringify(DB));}}
 DB.extra.forEach(attachMeter);
-const S={view:'objs',oid:null,q:'',filter:'all',draft:null,cam:{auto:true,demo:tok()?'ai':'match',found:false},sheet:null,err:'',loading:false};
+const S={view:'objs',oid:null,q:'',filter:'all',draft:null,cam:{auto:true,demo:REAL?'ai':'match',found:false},sheet:null,err:'',loading:false};
 const obj=id=>OBJECTS.find(o=>o.id===id);
 let ME={admin:false},BOOTED=false;
 function applyBoot(j){ME=j.me||ME;const keep=Object.fromEntries(OBJECTS.map(o=>[o.id,o]));OBJECTS.length=0;
@@ -263,7 +264,7 @@ function vObjs(){
  const C=OBJECTS.map(cnt),tot=C.reduce((a,c)=>a+c.n,0),done=C.reduce((a,c)=>a+c.d,0),prob=C.reduce((a,c)=>a+c.p,0),all={length:tot},withM=C.filter(c=>c.n).length;
  const ini=(ME.name||'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'SH';
  return `<div class="scroll">
- <div class="row between"><div class="row g8"><span class="tile t30 mint">${ico('drop',15,'var(--okT)',2.2)}</span><b class="t14">SH · Skaitītāji</b></div>
+ <div class="row between"><div class="row g8"><span class="tile t30 mint">${ico('drop',15,'var(--okT)',2.2)}</span><b class="t14">SH · Skaitītāji</b>${!REAL?'<span class="pill p-warn">Testa vide</span>':''}</div>
  <button class="circ" style="background:var(--acc);color:var(--accT);font-weight:800;font-size:13px;width:38px;height:38px" data-act="menu" aria-label="Izvēlne">${REAL?esc(ini):'JB'}</button></div>
  <div><h1>Nolasīšana</h1><p class="sub">${monthLbl().replace(/^./,c=>c.toUpperCase())} · ${REAL?(withM+' objekti ar skaitītājiem'):(OBJECTS.length+' objekti tev piešķirti')}</p></div>
  ${S.err?`<div class="card errb" style="padding:14px"><b class="t14">${esc(S.err)}</b></div>`:''}
@@ -545,10 +546,12 @@ function sheetHTML(){const sh=S.sheet;if(!sh)return'';
  if(sh.t==='menu'&&REAL){
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="Izvēlne" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">${esc(ME.name||'Skaitītāji')}</b><span class="s13">Rādījumi saglabājas serverī (Mājas lieta → skaitītāju vēsture). Bez interneta tie gaida rindā telefonā.</span>
   <button class="opt" data-act="reload">${ico('refresh',20)}<span class="grow">Atjaunot datus</span></button>
+  <button class="opt" data-act="teston">${ico('swap',20)}<span class="col grow"><span>Testa vide</span><span class="s12">Izdomāti dati, serverī nekas netiek saglabāts</span></span></button>
   ${ME.admin?`<button class="opt" data-act="imp">${ico('download',20)}<span class="col grow"><span>Importēt skaitītājus</span><span class="s12">Excel vai CSV: adrese, dzīvoklis, veids, sērijas nr.</span></span></button>`:''}
   <span class="s12" style="text-align:center;margin-top:6px">© VAITKEVIX, SIA</span></div></div>`;}
  if(sh.t==='menu'){
-  return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="Izvēlne" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">Prototips</b><span class="s13">Dati ir izdomāti un glabājas tikai šajā pārlūkā. Režīmā «AI» sērijas nr. un rādījumu nolasa no īstas bildes (vajag portāla sesiju); pārējie režīmi ir demo.</span>
+  return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="Izvēlne" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">Testa vide</b><span class="s13">Dati ir izdomāti un glabājas tikai šajā pārlūkā — serverī nekas netiek saglabāts. Režīmā «AI» sērijas nr. un rādījumu nolasa no īstas bildes${tok()?'':' (vajag portāla sesiju)'}; «Sakrīt», «Nesakrīt», «Anomālija» simulē atpazīšanu.</span>
+  ${tok()?`<button class="opt" data-act="testoff">${ico('cloud',20)}<span class="grow">Atpakaļ uz īstiem datiem</span></button>`:''}
   <button class="opt" data-act="online">${ico(DB.online?'cloudOff':'cloud',20)}<span class="grow">${DB.online?'Simulēt bezsaisti':'Atjaunot savienojumu'}</span></button>
   <button class="opt" data-act="reset">${ico('undo',20)}<span class="grow">Atiestatīt demo datus</span></button>
   <span class="s12" style="text-align:center;margin-top:6px">© VAITKEVIX, SIA</span></div></div>`;}
@@ -653,6 +656,8 @@ P.addEventListener('click',e=>{
  case 'send':toast(REAL?'Rādījumi jau ir serverī — Mājas lietā redzami pie objekta':'Prototipā netiek sūtīts — būs e-pasts pārvaldniekam');break;
  case 'menu':S.sheet={t:'menu'};render();break;
  case 'reset':localStorage.removeItem(KEY);location.reload();break;
+ case 'teston':localStorage.setItem('skait_test','1');location.reload();break;
+ case 'testoff':localStorage.removeItem('skait_test');location.reload();break;
  case 'reload':S.sheet=null;OBJECTS.forEach(o=>o.loaded=false);bootReal();if(S.oid&&S.view!=='objs')openObj(S.oid);else render();toast('Atjauno…');break;
  case 'imp':S.sheet=null;S.imp=S.imp||{};go('imp');break;
  case 'impmap':break;
