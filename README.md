@@ -1,10 +1,11 @@
-# SH | Skaitītāju nolasīšana (prototips)
+# SH | Skaitītāju nolasīšana
 
-Ūdens, siltuma un elektrības skaitītāju nolasīšana ar telefona kameru: objekts → kamera → sērijas nr. pret datubāzi → rādījums un patēriņš → apstiprināt → nākamais; bezsaistes rinda, kopsavilkums, CSV/akts.
+Ūdens, siltuma un elektrības skaitītāju nolasīšana ar telefona kameru: objekts → kamera → AI nolasa sērijas nr. un rādījumu → salīdzina ar reģistru → patēriņš un anomālijas → apstiprināt → nākamais. Bezsaistes rinda, kopsavilkums, CSV/akts.
 
-**Prototips:** dati izdomāti (glabājas tikai pārlūkā), atpazīšana simulēta. Vēl nav: Worker API, D1 tabulas, AI atpazīšana no bildes.
+- **Portālā** (https://vaitkevix.cloud/sh/#skait): īsti dati — objekti no D1, skaitītāji `skait_meter`, rādījumi `ml_skait` (redzami arī Mājas lietā), bildes R2. API: Worker `/skait` (`portals/worker/src/skaititaji.js`).
+- **Skaitītāju saraksts:** izvēlne → «Importēt skaitītājus» (Excel/CSV: adrese, dzīvoklis, veids, sērijas nr., pēc izvēles vieta, pēdējais rādījums, datums) vai pa vienam objektā ar «+».
+- **Bez portāla sesijas** (tieši GitHub Pages): demo ar izdomātiem datiem.
 
-Atveras portālā: https://vaitkevix.cloud/sh/#skait (iPhone — Safari → Kopīgot → «Pievienot sākuma ekrānam»).
-Viss kods ir `index.html`.
+iPhone — Safari → Kopīgot → «Pievienot sākuma ekrānam». Viss kods ir `index.html`.
 
 © VAITKEVIX, SIA
