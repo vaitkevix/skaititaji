@@ -358,7 +358,8 @@ async function shootAI(src){
  if(!tok())return toast('AI strādā tikai portālā: vaitkevix.cloud/sh/#skait');
  aiBusy=true;if(!src)P.insertAdjacentHTML('beforeend','<div class="flash"></div>');const b=$('#busy');if(b)b.hidden=false;
  try{
-  const r=await fetch(API+'?t='+encodeURIComponent(tok()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'read',img:full})});
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
+  const r=await fetch(API+'?t='+encodeURIComponent(tok()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'read',img:full}),signal:ac.signal}).catch(e=>{throw new Error(e.name==='AbortError'?'AI neatbildēja — mēģini vēlreiz':'Nav savienojuma');}).finally(()=>clearTimeout(tm));
   const j=await r.json().catch(()=>({ok:false,error:'Serveris neatbildēja ('+r.status+')'}));
   if(!j.ok)throw new Error(j.error||'Neizdevās nolasīt');
   aiResult(j,await shrink(full,480));
