@@ -362,29 +362,57 @@ let liveOn=false;
 function liveStatus(h,act){const e=$('#ocrst');if(e)e.innerHTML=act?`<button class="pill" data-act="${act}" style="background:#2a312e;color:#fff">${h}</button>`:h;}
 const livePill=(t,bg='#2a312e',fg='#fff')=>`<span class="pill" style="background:${bg};color:${fg}">${t}</span>`;
 function liveMeters(){const o=obj((METERS[S.cam.mid]||{}).oid||S.cam.oid||S.oid);return o?meters(o):[];}
+// vienam kadram tic, ja ir iepriekšējais rādījums un patēriņš ir ticams (nav negatīvs, ≤3× vidējā vai ≤ griestiem mēnesī)
+const LIVE_CAP={cold:20,hot:15,heat:3,el:1500};
+function liveSure(m,reading){if(m.prev==null)return false;const v=parseFloat(reading);if(isNaN(v))return false;
+ const c=v-m.prev;return c>=0&&!anomaly(m,v)&&(m.avg?true:c<=LIVE_CAP[m.kind]);}
+// kadri paralēli: līdz 2 vienlaikus, ik ~0,7 s; atbildes, kas pienāk vēlāk par jaunāku, ignorē
 async function liveLoop(){
- if(liveOn||!tok())return;liveOn=true;let prev=null,tries=0,unknown=0;
+ if(liveOn||!tok())return;liveOn=true;
+ let prev=null,tries=0,unknown=0,seq=0,shown=0,inflight=0,lastSend=0,done=false,stopMsg='';
  liveStatus(livePill('Meklē skaitītāju…'));
- while(S.view==='cam'&&stream&&S.cam.demo==='ai'){
-  if(aiBusy){await sleep(300);continue;}
-  if(tries>=40){liveStatus('Tiešā skenēšana apturēta — pieskaries, lai turpinātu','liveresume');break;}
-  const g=cropGeo(768);if(!g){await sleep(300);continue;}
-  let j;try{j=await api('live',{img:g.c.toDataURL('image/jpeg',.8),anorm:REAL?(S.cam.oid||S.oid||''):'',sns:liveMeters().map(m=>m.sn)});}
-  catch(e){if(S.view!=='cam')break;liveStatus(livePill(esc(e.message)));if(/limits|login/i.test(e.message+e.code))break;await sleep(2500);continue;}
-  if(S.view!=='cam'||!stream)break;if(aiBusy)continue;
-  tries++;
+ const active=()=>!done&&S.view==='cam'&&stream&&S.cam.demo==='ai';
+ const handle=(n,g,j)=>{
+  if(!active()||aiBusy||n<shown)return;shown=n;tries=j.meter?0:tries+1;
   const m=j.matched?liveMeters().find(x=>x.sn===j.serial):null;
   liveDraw(g,j,m);
+  if(m&&j.readingOk&&isDone(m)&&S.cam.mid!==m.id){prev=null;liveStatus(livePill(`Dz. ${esc(m.apt)} · ${KIND[m.kind].s} jau nolasīts — rādi nākamo`,'#7fd1ae','#0d1210'));return;}
   if(m&&j.readingOk){
-   if(prev&&prev.mid===m.id&&prev.r===j.reading){liveAccept(m,j);break;}
+   const sure=liveSure(m,j.reading),twice=prev&&prev.mid===m.id&&prev.r===j.reading;
+   if(sure||twice){
+    const v0=parseFloat(j.reading),val=m.kind==='el'?Math.round(v0):r3(v0);
+    if(anomaly(m,val)){done=true;liveAccept(m,j);return;}            // aizdomīgs — uz pārbaudes ekrānu
+    liveSave(m,val,g);prev=null;tries=0;unknown=0;return;}             // nepārtraukti: saglabā un skenē tālāk
    prev={mid:m.id,r:j.reading};liveStatus(livePill(`Nr. ${esc(m.sn)} · dz. ${esc(m.apt)} — pārbauda vēlreiz…`,'#7fd1ae','#0d1210'));}
   else{prev=null;
    if(m)liveStatus(livePill(`Nr. ${esc(m.sn)} · dz. ${esc(m.apt)} — pietuvini ciparus`,'#7fd1ae','#0d1210'));
    else if(j.meter&&j.serial){unknown++;liveStatus(livePill(`Nr. ${esc(j.serial)} nav šajā objektā — spied pogu`,'#f0b44c','#2a1c00'));}
-   else liveStatus(livePill(j.meter?'Skaitītājs redzams — pietuvini sērijas nr.':'Meklē skaitītāju…'));}
-  await sleep(unknown>=3?1500:250);
+   else liveStatus(livePill(j.meter?'Skaitītājs redzams — pietuvini sērijas nr.':'Meklē skaitītāju…'));}};
+ while(active()){
+  if(tries>=25){stopMsg='pause';break;}
+  const gap=unknown>=3?1600:700;
+  if(aiBusy||inflight>=2||Date.now()-lastSend<gap){await sleep(80);continue;}
+  const g=cropGeo(768);if(!g){await sleep(300);continue;}
+  const n=++seq;inflight++;lastSend=Date.now();
+  api('live',{img:g.c.toDataURL('image/jpeg',.8),anorm:REAL?(S.cam.oid||S.oid||''):'',sns:liveMeters().map(m=>m.sn)})
+   .then(j=>handle(n,g,j))
+   .catch(e=>{if(!active())return;liveStatus(livePill(esc(e.message)));if(/limits|login/i.test(e.message+e.code)){done=true;}else lastSend=Date.now()+1800;})
+   .finally(()=>inflight--);
  }
+ if(stopMsg==='pause'&&S.view==='cam')liveStatus('Skaitītājs nav redzams — skenēšana apturēta, pieskaries','liveresume');
  liveOn=false;}
+// saglabā bez pārbaudes ekrāna un turpina skenēt
+function liveSave(m,val,g){
+ const t=document.createElement('canvas'),k=Math.min(1,480/Math.max(g.c.width,g.c.height));t.width=Math.round(g.c.width*k);t.height=Math.round(g.c.height*k);
+ t.getContext('2d').drawImage(g.c,0,0,t.width,t.height);
+ pushReading(m,val,t.toDataURL('image/jpeg',.7),'','',false);
+ try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}
+ P.insertAdjacentHTML('beforeend','<div class="flash"></div>');setTimeout(()=>P.querySelector('.flash')?.remove(),400);
+ const o=obj(m.oid),ms=meters(o),d=ms.filter(isDone).length,nx=nextMeter(m.oid);
+ S.cam.mid=nx?nx.id:null;
+ const ct=P.querySelector('.ctitle');if(ct)ct.innerHTML=`<b>${esc(o.addr.split(',')[0])}${nx?' · dz. '+esc(nx.apt):''}</b><span>${nx?KIND[nx.kind].n+' · ':''}${d} / ${ms.length}</span>`;
+ liveStatus(livePill(`Saglabāts: dz. ${esc(m.apt)} · ${KIND[m.kind].s} ${fmt(val,m.kind)} ${KIND[m.kind].u}`,'#7fd1ae','#0d1210'));
+ if(!nx)toast('Objektā viss nolasīts');}
 function liveAccept(m,j){
  const full=grabCrop(1568,.9);let val=parseFloat(j.reading);val=m.kind==='el'?Math.round(val):r3(val);
  stopCam();
@@ -636,15 +664,17 @@ function scan(){const oid=S.oid&&obj(S.oid)&&(!REAL||obj(S.oid).loaded)?S.oid:OB
 function confirm(){
  const D=S.draft,m=METERS[D.mid];if(D.val==null)return;
  const an=anomaly(m,D.val);const note=an?(D.note.trim()||an.h):(D.note.trim()||'');
- DB.read[m.id]={val:D.val,ts:Date.now(),note:note||undefined,newSn:D.newSn||undefined,manual:D.manual||undefined};
- delete DB.noacc[m.id];
- DB.queue=DB.queue.filter(q=>!(q.mid===m.id&&q.st!=='ok'));
- DB.queue.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),mid:m.id,oid:m.oid,val:D.val,ts:Date.now(),st:'wait',note:!!note,noteText:note||'',newSn:D.newSn||'',thumb:D.thumb||undefined,apt:m.apt,kind:m.kind});
- save();pump();
+ pushReading(m,D.val,D.thumb,note,D.newSn,D.manual);
  const nx=nextMeter(m.oid);S.draft=null;
  toast(`Saglabāts: dz. ${esc(m.apt)} · ${KIND[m.kind].s}`);
  if(nx)openCam(nx.id);else{S.oid=m.oid;go('sum');toast('Objekts pabeigts');}
 }
+function pushReading(m,val,thumb,note,newSn,manual){
+ DB.read[m.id]={val,ts:Date.now(),note:note||undefined,newSn:newSn||undefined,manual:manual||undefined};
+ delete DB.noacc[m.id];
+ DB.queue=DB.queue.filter(q=>!(q.mid===m.id&&q.st!=='ok'));
+ DB.queue.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),mid:m.id,oid:m.oid,val,ts:Date.now(),st:'wait',note:!!note,noteText:note||'',newSn:newSn||'',thumb:thumb||undefined,apt:m.apt,kind:m.kind});
+ save();pump();}
 let pumping=false;
 let pumpT=0;
 async function pumpReal(){if(pumping)return;const q=DB.queue.find(x=>x.st==='wait'||(x.st==='err'&&!x.hard));if(!q)return;
