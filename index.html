@@ -383,22 +383,25 @@ function liveSure(m,reading){if(m.prev==null)return false;const v=parseFloat(rea
 // kadri paralēli: līdz 2 vienlaikus, ik ~0,7 s; atbildes, kas pienāk vēlāk par jaunāku, ignorē
 async function liveLoop(){
  if(liveOn||!tok())return;liveOn=true;
- let prev=null,prevNew=null,tries=0,unknown=0,seq=0,shown=0,inflight=0,lastSend=0,done=false,stopMsg='';
+ let prev=null,prevNew=null,hist=[],tries=0,unknown=0,seq=0,shown=0,inflight=0,lastSend=0,done=false,stopMsg='';
  liveStatus(livePill('Meklē skaitītāju…'));
  const active=()=>!done&&S.view==='cam'&&stream&&S.cam.demo==='ai';
  const handle=(n,g,j)=>{
   if(!active()||aiBusy||n<shown)return;shown=n;tries=j.meter?0:tries+1;if(j.brand)S.cam.brand=j.brand;
+  // balsojums: tas pats nr. + rādījums vismaz 2 no pēdējiem 4 kadriem (AI reizēm kļūdās vienā kadrā)
+  const hk=nd(j.serial);if(hk.length>=6&&j.readingOk){hist.push({k:hk,r:j.reading});if(hist.length>4)hist.shift();}
+  const votes=hk.length>=6&&j.readingOk?hist.filter(h=>h.k===hk&&h.r===j.reading).length:0;
   const m=j.matched?liveMeters().find(x=>x.sn===j.serial):(j.serial&&nd(j.serial).length>=6?liveMeters().find(x=>nd(x.sn)===nd(j.serial)):null)||null;
   liveDraw(g,j,m);
   if(m&&m.id===liveHold.id&&Date.now()<liveHold.until)return;   // tikko saglabāts — uzraksts «Saglabāts» paliek redzams
   if(m&&isDone(m)&&S.cam.mid!==m.id){prev=null;tries+=2;   // jau nolasīts: neuztur skenēšanu (ātrāk apstājas, retāki kadri)
    liveStatus(`Dz. ${esc(m.apt)} · ${KIND[m.kind].s} jau nolasīts — rādi nākamo vai pieskaries, lai nolasītu vēlreiz`,'liveredo:'+m.id);return;}
   if(m&&j.readingOk){
-   const sure=liveSure(m,j.reading),twice=prev&&prev.mid===m.id&&prev.r===j.reading;
+   const sure=liveSure(m,j.reading),twice=votes>=2||(prev&&prev.mid===m.id&&prev.r===j.reading);
    if(sure||twice){
     const v0=parseFloat(j.reading),val=m.kind==='el'?Math.round(v0):r3(v0);
     if(anomaly(m,val)){done=true;liveAccept(m,j);return;}            // aizdomīgs — uz pārbaudes ekrānu
-    liveSave(m,val,g,j);prev=null;tries=0;unknown=0;return;}             // nepārtraukti: saglabā un skenē tālāk
+    liveSave(m,val,g,j);prev=null;hist=[];tries=0;unknown=0;return;}             // nepārtraukti: saglabā un skenē tālāk
    prev={mid:m.id,r:j.reading};liveStatus(livePill(`Nr. ${esc(m.sn)} · dz. ${esc(m.apt)} — pārbauda vēlreiz…`,'#7fd1ae','#0d1210'));}
   else{prev=null;
    if(m)liveStatus(livePill(`Nr. ${esc(m.sn)} · dz. ${esc(m.apt)} — pietuvini ciparus`,'#7fd1ae','#0d1210'));
@@ -406,14 +409,14 @@ async function liveLoop(){
     // testa vidē: nereģistrētu skaitītāju pievieno pats (2 kadri ar to pašu nr. un rādījumu)
     const k=nd(j.serial),ex=Object.values(METERS).find(x=>nd(x.sn)===k);
     if(!REAL&&!ex&&k.length>=6&&j.readingOk){
-     if(prevNew&&prevNew.k===k&&prevNew.r===j.reading){prevNew=null;liveAutoAdd(j,g);tries=0;unknown=0;return;}
+     if(votes>=2){prevNew=null;hist=[];liveAutoAdd(j,g);tries=0;unknown=0;return;}
      prevNew={k,r:j.reading};liveStatus(livePill(`Jauns skaitītājs Nr. ${esc(j.serial)} — pārbauda…`,'#f0b44c','#2a1c00'));}
     else{unknown++;liveStatus(livePill(ex?`Nr. ${esc(j.serial)} ir citā objektā (${esc(obj(ex.oid).addr)})`:`Nr. ${esc(j.serial)} nav šajā objektā — spied pogu`,'#f0b44c','#2a1c00'));}}
    else liveStatus(livePill(j.meter?'Skaitītājs redzams — pietuvini sērijas nr.':'Meklē skaitītāju…'));}};
  while(active()){
   if(tries>=25){stopMsg='pause';break;}
-  const gap=unknown>=3||tries>=6?1600:700;
-  if(aiBusy||inflight>=2||Date.now()-lastSend<gap){await sleep(80);continue;}
+  const gap=unknown>=3||tries>=6?1600:450;
+  if(aiBusy||inflight>=3||Date.now()-lastSend<gap){await sleep(80);continue;}
   const g=cropGeo(768);if(!g){await sleep(300);continue;}
   const n=++seq;inflight++;lastSend=Date.now();
   api('live',{img:g.c.toDataURL('image/jpeg',.8),hint:aiHint(),anorm:REAL?(S.cam.oid||S.oid||''):'',sns:liveMeters().map(m=>m.sn)})
