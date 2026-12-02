@@ -115,7 +115,7 @@ textarea{width:100%;background:#fff;border-radius:18px;padding:14px;font-size:15
 .corners{position:absolute;left:50%;top:calc(50% - 7px);width:310px;height:310px;margin:-155px 0 0 -155px;transition:transform .3s}
 .found .corners{transform:scale(.97)}
 .ctop{position:absolute;left:20px;right:20px;top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ctop .circ,.cbot .circ{background:#2a312e;color:#fff}
+.ctop .circ,.cbot .circ{background:#2a312e;color:#fff}.ctop .circ.on{background:#ffd34d;color:#1a1d1c}
 .ctitle{text-align:center;min-width:0}.ctitle b{display:block;font-size:15px}.ctitle span{font-size:12px;color:#b4bdb8;font-weight:600}
 .cmid{position:absolute;left:0;right:0;top:calc(72px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px}
 .seg{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px;gap:2px}
@@ -313,7 +313,21 @@ function vObj(){
  <div class="cta">${nx?`<button class="btn" data-act="scan">${ico('camera',18,'#fff',2.2)}Skenēt nākamo · dz. ${esc(nx.apt)}</button>`:`<button class="btn" data-act="go" data-v="sum">${ico('chart',18,'#fff',2.2)}Viss nolasīts — kopsavilkums</button>`}</div>`;}
 
 let stream=null,camTimers=[];
-function stopCam(){camTimers.forEach(clearTimeout);camTimers=[];if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+async function torchOn(t,on){if(!t)return false;let ok=false;
+ for(const c of [{advanced:[{torch:on}]},{torch:on}]){try{await t.applyConstraints(c);const st=t.getSettings?.()||{};if(st.torch===on||(st.torch===undefined&&t.getCapabilities?.().torch)){ok=true;break;}}catch(e){}}
+ return ok;}
+async function toggleTorch(btn){const want=!S.cam.torch;let t=stream?.getVideoTracks()[0];if(!t){toast('Kamera nav ieslēgta');return;}
+ let ok=await torchOn(t,want);
+ if(!ok&&want&&navigator.mediaDevices?.enumerateDevices){ // cita aizmugurējā kamera ar lukturi (Android telefoniem ar vairākām kamerām)
+  try{const cur=t.getSettings?.().deviceId;const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId!==cur&&!/front|priek|user|selfie|facetime/i.test(d.label));
+   for(const d of ds){let s2;try{s2=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:d.deviceId},width:{ideal:2560},height:{ideal:1440}},audio:false});}catch(e){continue;}
+    const t2=s2.getVideoTracks()[0];const fm=t2.getSettings?.().facingMode;
+    if(fm!=='user'&&await torchOn(t2,true)){if(S.view!=='cam'){s2.getTracks().forEach(x=>x.stop());return;}stream.getTracks().forEach(x=>x.stop());stream=s2;const vv=$('#vid');if(vv)vv.srcObject=s2;ok=true;break;}
+    s2.getTracks().forEach(x=>x.stop());}}catch(e){}}
+ if(ok||!want){S.cam.torch=want&&ok;}
+ const b=btn||document.querySelector('[data-act=torch]');if(b)b.classList.toggle('on',!!S.cam.torch);
+ if(want&&!ok)toast(/iPhone|iPad/.test(navigator.userAgent)?'Lukturis nav pieejams — vajag iOS 17.4 vai jaunāku; vai ieslēdz lukturi Vadības centrā':'Lukturis šai kamerai nav pieejams');}
+function stopCam(){camTimers.forEach(clearTimeout);camTimers=[];if(S.cam)S.cam.torch=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
 function vCam(){
  const m=METERS[S.cam.mid]||{oid:S.cam.oid,kind:'cold',apt:'?',sn:'',prev:null,avg:null,free:1};const o=obj(m.oid),ms=meters(o),d=ms.filter(isDone).length;
  const AI=S.cam.demo==='ai',pv=m.prev??100,av=m.avg||1,expect=S.cam.demo==='anom'?pv-av*1.7:pv+av;
@@ -324,7 +338,7 @@ function vCam(){
   <svg class="corners" viewBox="0 0 320 320" fill="none" aria-hidden="true"><path d="M2 44V16A14 14 0 0 1 16 2h28M276 2h28a14 14 0 0 1 14 14v28M318 276v28a14 14 0 0 1-14 14h-28M44 318H16A14 14 0 0 1 2 304v-28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
   <div class="det sn" style="left:calc(50% - 82px);top:calc(50% - 99px);width:164px;height:28px"></div>
   <div class="det" style="left:calc(50% - 108px);top:calc(50% - 72px);width:216px;height:46px"></div>
-  <div class="ctop"><button class="circ" data-act="closecam" aria-label="Aizvērt">${ico('x',20)}</button><div class="ctitle"><b>${esc(o.addr.split(',')[0])}${m.free?'':' · dz. '+esc(m.apt)}</b><span>${m.free?'Jebkurš skaitītājs':KIND[m.kind].n+' · '+d+' / '+ms.length}</span></div><button class="circ" data-act="torch" aria-label="Zibspuldze">${ico('zap',20)}</button></div>
+  <div class="ctop"><button class="circ" data-act="closecam" aria-label="Aizvērt">${ico('x',20)}</button><div class="ctitle"><b>${esc(o.addr.split(',')[0])}${m.free?'':' · dz. '+esc(m.apt)}</b><span>${m.free?'Jebkurš skaitītājs':KIND[m.kind].n+' · '+d+' / '+ms.length}</span></div><button class="circ" data-act="torch" aria-label="Lukturis">${ico('zap',20)}</button></div>
   <div class="cmid"><div class="seg sm" aria-label="Režīms" ${REAL?'style="display:none"':''}><button class="${AI?'on':''}" data-act="demo" data-v="ai">AI</button><button class="${S.cam.demo==='match'?'on':''}" data-act="demo" data-v="match">Sakrīt</button><button class="${S.cam.demo==='mis'?'on':''}" data-act="demo" data-v="mis">Nesakrīt</button><button class="${S.cam.demo==='anom'?'on':''}" data-act="demo" data-v="anom">Anomālija</button></div><span class="s12" style="color:#b4bdb8">${AI?'AI nolasa sērijas nr. un rādījumu no bildes':'Demo: atpazīšana simulēta'}</span></div>
   <div class="hint" id="hint">${AI?`<span class="pill" style="background:#2a312e;color:#fff">Turi skaitītāju rāmī — uzņems pats</span>`:S.cam.found?`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}Atpazīts — turiet stabili</span>`:`<span class="pill" style="background:#2a312e;color:#fff">Meklē skaitītāju…</span>`}</div>
   <div class="modes" ${AI?'hidden':''}><div class="seg"><button class="${S.cam.auto?'on':''}" data-act="auto" data-v="1">Automātiski</button><button class="${S.cam.auto?'':'on'}" data-act="auto" data-v="0">Ar pogu</button></div></div>
@@ -729,7 +743,7 @@ P.addEventListener('click',e=>{
  case 'manualm':{const m=METERS[v];S.oid=m.oid;S.draft={oid:m.oid,mid:m.id,target:m.id,sn:m.sn,val:null,conf:100,manual:true,note:''};go('check');break;}
  case 'noacc':{const on=!DB.noacc[v];if(on)DB.noacc[v]=Date.now();else delete DB.noacc[v];save();S.sheet=null;render();if(REAL)api('noacc',{mid:v,on}).catch(e=>{toast('Nav saglabāts: '+e.message);if(on)delete DB.noacc[v];else DB.noacc[v]=1;save();render();});break;}
  case 'closecam':go(S.oid?'obj':'objs');break;
- case 'torch':{const t=stream?.getVideoTracks()[0];const cap=t?.getCapabilities?.();if(cap&&cap.torch){S.cam.torch=!S.cam.torch;t.applyConstraints({advanced:[{torch:S.cam.torch}]});}else toast('Zibspuldze nav pieejama');break;}
+ case 'torch':{toggleTorch(b);break;}
  case 'demo':S.cam.demo=v;stopCam();S.cam.found=false;render();break;
  case 'auto':S.cam.auto=v==='1';P.querySelectorAll('.modes button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(S.cam.auto&&S.cam.found)camTimers.push(setTimeout(shoot,600));break;
  case 'shoot':shoot();break;
