@@ -358,8 +358,8 @@ function grabCrop(max,q){const g=cropGeo(max);return g?g.c.toDataURL('image/jpeg
 
 /* ---------- tiešā skenēšana: kadrs ik ~1,5 s → Haiku (Worker live) → kontūras ap nr. un rādījumu → pieņem pats ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let liveOn=false;
-function liveStatus(h,act){const e=$('#ocrst');if(e)e.innerHTML=act?`<button class="pill" data-act="${act}" style="background:#2a312e;color:#fff">${h}</button>`:h;}
+let liveOn=false,liveHold={id:'',until:0};
+function liveStatus(h,act){const e=$('#ocrst');if(!e)return;if(!act){e.innerHTML=h;return;}const[a,v]=act.split(':');e.innerHTML=`<button class="pill" data-act="${a}" data-v="${v||''}" style="background:#2a312e;color:#fff;white-space:normal;max-width:330px;text-align:center">${h}</button>`;}
 const livePill=(t,bg='#2a312e',fg='#fff')=>`<span class="pill" style="background:${bg};color:${fg}">${t}</span>`;
 function liveMeters(){const o=obj((METERS[S.cam.mid]||{}).oid||S.cam.oid||S.oid);return o?meters(o):[];}
 // vienam kadram tic, ja ir iepriekšējais rādījums un patēriņš ir ticams (nav negatīvs, ≤3× vidējā vai ≤ griestiem mēnesī)
@@ -376,7 +376,9 @@ async function liveLoop(){
   if(!active()||aiBusy||n<shown)return;shown=n;tries=j.meter?0:tries+1;
   const m=j.matched?liveMeters().find(x=>x.sn===j.serial):null;
   liveDraw(g,j,m);
-  if(m&&j.readingOk&&isDone(m)&&S.cam.mid!==m.id){prev=null;liveStatus(livePill(`Dz. ${esc(m.apt)} · ${KIND[m.kind].s} jau nolasīts — rādi nākamo`,'#7fd1ae','#0d1210'));return;}
+  if(m&&m.id===liveHold.id&&Date.now()<liveHold.until)return;   // tikko saglabāts — uzraksts «Saglabāts» paliek redzams
+  if(m&&isDone(m)&&S.cam.mid!==m.id){prev=null;tries+=2;   // jau nolasīts: neuztur skenēšanu (ātrāk apstājas, retāki kadri)
+   liveStatus(`Dz. ${esc(m.apt)} · ${KIND[m.kind].s} jau nolasīts — rādi nākamo vai pieskaries, lai nolasītu vēlreiz`,'liveredo:'+m.id);return;}
   if(m&&j.readingOk){
    const sure=liveSure(m,j.reading),twice=prev&&prev.mid===m.id&&prev.r===j.reading;
    if(sure||twice){
@@ -390,7 +392,7 @@ async function liveLoop(){
    else liveStatus(livePill(j.meter?'Skaitītājs redzams — pietuvini sērijas nr.':'Meklē skaitītāju…'));}};
  while(active()){
   if(tries>=25){stopMsg='pause';break;}
-  const gap=unknown>=3?1600:700;
+  const gap=unknown>=3||tries>=6?1600:700;
   if(aiBusy||inflight>=2||Date.now()-lastSend<gap){await sleep(80);continue;}
   const g=cropGeo(768);if(!g){await sleep(300);continue;}
   const n=++seq;inflight++;lastSend=Date.now();
@@ -405,7 +407,7 @@ async function liveLoop(){
 function liveSave(m,val,g){
  const t=document.createElement('canvas'),k=Math.min(1,480/Math.max(g.c.width,g.c.height));t.width=Math.round(g.c.width*k);t.height=Math.round(g.c.height*k);
  t.getContext('2d').drawImage(g.c,0,0,t.width,t.height);
- pushReading(m,val,t.toDataURL('image/jpeg',.7),'','',false);
+ pushReading(m,val,t.toDataURL('image/jpeg',.7),'','',false);liveHold={id:m.id,until:Date.now()+2500};
  try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}
  P.insertAdjacentHTML('beforeend','<div class="flash"></div>');setTimeout(()=>P.querySelector('.flash')?.remove(),400);
  const o=obj(m.oid),ms=meters(o),d=ms.filter(isDone).length,nx=nextMeter(m.oid);
@@ -719,6 +721,7 @@ P.addEventListener('click',e=>{
  case 'auto':S.cam.auto=v==='1';P.querySelectorAll('.modes button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(S.cam.auto&&S.cam.found)camTimers.push(setTimeout(shoot,600));break;
  case 'shoot':shoot();break;
  case 'liveresume':liveLoop();break;
+ case 'liveredo':if(METERS[v]){S.cam.mid=v;const m=METERS[v],o=obj(m.oid),ct=P.querySelector('.ctitle');if(ct)ct.innerHTML=`<b>${esc(o.addr.split(',')[0])} · dz. ${esc(m.apt)}</b><span>${KIND[m.kind].n} · nolasa vēlreiz</span>`;liveStatus(livePill('Nolasa vēlreiz…'));if(!liveOn)liveLoop();}break;
  case 'manual':{const m=METERS[S.cam.mid];if(!m){toast('Vispirms nofotografē vai pievieno skaitītāju');break;}stopCam();S.draft={oid:m.oid,mid:m.id,target:m.id,sn:m.sn,val:null,conf:100,manual:true,note:''};go('check');break;}
  case 'skip':{const m=METERS[S.cam.mid];if(!m)break;const nx=nextMeter(m.oid,m.id);if(nx){stopCam();openCam(nx.id);}else toast('Citu nenolasītu nav');break;}
  case 'retake':openCam(S.draft.target||S.draft.mid,S.draft.oid);break;
