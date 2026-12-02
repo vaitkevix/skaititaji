@@ -129,6 +129,11 @@ textarea{width:100%;background:#fff;border-radius:18px;padding:14px;font-size:15
 .shutter{width:82px;height:82px;border-radius:50%;box-shadow:inset 0 0 0 4px #fff;display:flex;align-items:center;justify-content:center}
 .shutter:after{content:'';width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .1s}
 .shutter:active:after{transform:scale(.9)}
+.busy{position:absolute;inset:0;background:rgba(10,16,13,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:15px;z-index:5}.busy[hidden]{display:none}
+.spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.nocam{position:absolute;left:30px;right:30px;top:42%;text-align:center;color:#b4bdb8;font-size:14px;font-weight:600}
+select{font:inherit;color:inherit;background:#fff;border:0;border-radius:18px;padding:14px;font-size:16px;font-weight:600;width:100%;box-shadow:inset 0 0 0 1px var(--line)}
+.fl{font-size:12px;font-weight:700;color:var(--i3);margin:4px 0 -4px 4px}
 .flash{position:absolute;inset:0;background:#fff;animation:fl .35s forwards;pointer-events:none}@keyframes fl{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{background:#fff}}
@@ -139,7 +144,7 @@ textarea{width:100%;background:#fff;border-radius:18px;padding:14px;font-size:15
 <script>
 'use strict';
 /* ---------- ikonas (tikai SVG) ---------- */
-const IC={search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',chevR:'<path d="m9 18 6-6-6-6"/>',chevL:'<path d="m15 18-6-6 6-6"/>',drop:'<path d="M12 2.7s-6 6.4-6 11.3a6 6 0 0 0 12 0C18 9.1 12 2.7 12 2.7z"/>',flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.4 1.2 1.3 2.3 2.5 2.8z"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',check:'<path d="M20 6 9 17l-5-5"/>',alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',cloudOff:'<path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2"/><path d="M21.5 15.8A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 9.4 5.2"/>',cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',swap:'<path d="M16 3h5v5"/><path d="M21 3l-7 7"/><path d="M8 21H3v-5"/><path d="m3 21 7-7"/>',hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',trend:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',dots:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
+const IC={search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',chevR:'<path d="m9 18 6-6-6-6"/>',chevL:'<path d="m15 18-6-6 6-6"/>',drop:'<path d="M12 2.7s-6 6.4-6 11.3a6 6 0 0 0 12 0C18 9.1 12 2.7 12 2.7z"/>',flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.4 1.2 1.3 2.3 2.5 2.8z"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',check:'<path d="M20 6 9 17l-5-5"/>',alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',cloudOff:'<path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2"/><path d="M21.5 15.8A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 9.4 5.2"/>',cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',swap:'<path d="M16 3h5v5"/><path d="M21 3l-7 7"/><path d="M8 21H3v-5"/><path d="m3 21 7-7"/>',hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',trend:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',plus:'<path d="M12 5v14M5 12h14"/>',dots:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
 const ico=(n,s=20,c='currentColor',w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const pr1=n=>n+(n%10===1&&n%100!==11?' problēma':' problēmas');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -151,9 +156,13 @@ const KIND={
  heat:{n:'Siltummērs',s:'Siltums',bg:'var(--peach)',fg:'var(--peachT)',i:'flame',u:'MWh',d:3},
  el:{n:'Elektrība',s:'Elektr.',bg:'var(--sun)',fg:'var(--sunT)',i:'zap',u:'kWh',d:0}};
 const tile=(k,cls='')=>`<span class="tile ${cls}" style="background:${KIND[k].bg}">${ico(KIND[k].i,cls==='t36'?18:20,KIND[k].fg,2.2)}</span>`;
-const fmt=(v,k)=>Number(v).toLocaleString('lv-LV',{minimumFractionDigits:KIND[k].d,maximumFractionDigits:KIND[k].d});
+const fmt=(v,k)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('lv-LV',{minimumFractionDigits:KIND[k].d,maximumFractionDigits:KIND[k].d});
 const fmtS=(v,k)=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v),k);
 const parseNum=s=>{s=String(s).replace(/\s/g,'').replace(',','.');return s===''||isNaN(+s)?null:+s;};
+
+/* ---------- AI nolasīšana: Worker /skait (portāla sesija sh_t) ---------- */
+const API='https://vaitkevix.cloud/sh/api/skait';
+const tok=()=>{try{return localStorage.getItem('sh_t')||'';}catch(e){return'';}};
 
 /* ---------- demo dati (vēlāk no D1) ---------- */
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -181,9 +190,13 @@ OBJ_DEF.forEach(([id,addr,pre,nApt,nDone,apv],oi)=>{
 /* ---------- stāvoklis ---------- */
 const KEY='skait_proto_v1';
 let DB=load();
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)return j;}catch(e){}return{v:1,read:JSON.parse(JSON.stringify(SEED_READ)),noacc:{},queue:[],online:true};}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)return j;}catch(e){}return{v:1,read:JSON.parse(JSON.stringify(SEED_READ)),noacc:{},queue:[],online:true,extra:[]};}
+DB.extra=DB.extra||[];
+/* ar roku pievienotie skaitītāji (nav iepriekšējā rādījuma) */
+function attachMeter(m){const o=OBJECTS.find(x=>x.id===m.oid);if(!o)return;METERS[m.id]=m;let a=o.apts.find(x=>x.n===m.apt);if(!a){a={n:m.apt,meters:[]};o.apts.push(a);o.apts.sort((x,y)=>x.n-y.n);}if(!a.meters.includes(m))a.meters.push(m);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){/* bildes par lielu — saglabā bez tām */DB.queue.forEach(q=>delete q.thumb);localStorage.setItem(KEY,JSON.stringify(DB));}}
-const S={view:'objs',oid:null,q:'',filter:'all',draft:null,cam:{auto:true,demo:'match',found:false},sheet:null};
+DB.extra.forEach(attachMeter);
+const S={view:'objs',oid:null,q:'',filter:'all',draft:null,cam:{auto:true,demo:tok()?'ai':'match',found:false},sheet:null};
 const obj=id=>OBJECTS.find(o=>o.id===id);
 const meters=o=>o.apts.flatMap(a=>a.meters);
 const isDone=m=>!!DB.read[m.id];
@@ -255,62 +268,97 @@ let stream=null,camTimers=[];
 function stopCam(){camTimers.forEach(clearTimeout);camTimers=[];if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
 function vCam(){
  const m=METERS[S.cam.mid];const o=obj(m.oid),ms=meters(o),d=ms.filter(isDone).length;
- const expect=S.cam.demo==='anom'?m.prev-m.avg*1.7:m.prev+m.avg;
+ const AI=S.cam.demo==='ai',pv=m.prev??100,av=m.avg||1,expect=S.cam.demo==='anom'?pv-av*1.7:pv+av;
  return `<div class="cam ${S.cam.found?'found':''}" id="cam">
-  <div class="sim"></div><div class="pipe"></div>
-  <div class="meter" aria-hidden="true"><div class="face"><b style="font:700 13px var(--mono)">Nr. ${esc(S.cam.demo==='mis'?mangle(m.sn):m.sn)}</b>${digitsHTML(expect,m.kind)}<b style="font-size:13px">${KIND[m.kind].u}</b><div class="dial"></div><span style="font:500 10px var(--mono);color:#575d58">Q3 2,5 · DN15 · 2021</span></div></div>
+  <div class="sim"></div>${AI?'<p class="nocam" id="nocam" hidden>Kamera nav pieejama — izvēlies bildi ar pogu «Bilde»</p>':`<div class="pipe"></div>
+  <div class="meter" aria-hidden="true"><div class="face"><b style="font:700 13px var(--mono)">Nr. ${esc(S.cam.demo==='mis'?mangle(m.sn):m.sn)}</b>${digitsHTML(expect,m.kind)}<b style="font-size:13px">${KIND[m.kind].u}</b><div class="dial"></div><span style="font:500 10px var(--mono);color:#575d58">Q3 2,5 · DN15 · 2021</span></div></div>`}
   <video id="vid" playsinline muted autoplay style="display:none"></video>
   <svg class="corners" viewBox="0 0 320 320" fill="none" aria-hidden="true"><path d="M2 44V16A14 14 0 0 1 16 2h28M276 2h28a14 14 0 0 1 14 14v28M318 276v28a14 14 0 0 1-14 14h-28M44 318H16A14 14 0 0 1 2 304v-28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
   <div class="det sn" style="left:calc(50% - 82px);top:calc(50% - 99px);width:164px;height:28px"></div>
   <div class="det" style="left:calc(50% - 108px);top:calc(50% - 72px);width:216px;height:46px"></div>
   <div class="ctop"><button class="circ" data-act="closecam" aria-label="Aizvērt">${ico('x',20)}</button><div class="ctitle"><b>${esc(o.addr.split(',')[0])} · dz. ${m.apt}</b><span>${KIND[m.kind].n} · ${d} / ${ms.length}</span></div><button class="circ" data-act="torch" aria-label="Zibspuldze">${ico('zap',20)}</button></div>
-  <div class="cmid"><div class="seg sm" aria-label="Demo scenārijs"><button class="${S.cam.demo==='match'?'on':''}" data-act="demo" data-v="match">Sakrīt</button><button class="${S.cam.demo==='mis'?'on':''}" data-act="demo" data-v="mis">Nesakrīt</button><button class="${S.cam.demo==='anom'?'on':''}" data-act="demo" data-v="anom">Anomālija</button></div><span class="s12" style="color:#b4bdb8">Prototips: atpazīšana simulēta</span></div>
-  <div class="hint" id="hint">${S.cam.found?`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}Atpazīts — turiet stabili</span>`:`<span class="pill" style="background:#2a312e;color:#fff">Meklē skaitītāju…</span>`}</div>
-  <div class="modes"><div class="seg"><button class="${S.cam.auto?'on':''}" data-act="auto" data-v="1">Automātiski</button><button class="${S.cam.auto?'':'on'}" data-act="auto" data-v="0">Ar pogu</button></div></div>
-  <div class="cbot"><button class="side" data-act="manual"><span class="circ">${ico('pen',20)}</span>Ar roku</button><button class="shutter" data-act="shoot" aria-label="Uzņemt"></button><button class="side" data-act="skip"><span class="circ">${ico('chevR',20)}</span>Izlaist</button></div>
+  <div class="cmid"><div class="seg sm" aria-label="Režīms"><button class="${AI?'on':''}" data-act="demo" data-v="ai">AI</button><button class="${S.cam.demo==='match'?'on':''}" data-act="demo" data-v="match">Sakrīt</button><button class="${S.cam.demo==='mis'?'on':''}" data-act="demo" data-v="mis">Nesakrīt</button><button class="${S.cam.demo==='anom'?'on':''}" data-act="demo" data-v="anom">Anomālija</button></div><span class="s12" style="color:#b4bdb8">${AI?'AI nolasa sērijas nr. un rādījumu no bildes':'Demo: atpazīšana simulēta'}</span></div>
+  <div class="hint" id="hint">${AI?`<span class="pill" style="background:#2a312e;color:#fff">Notēmē skaitītāju un spied pogu</span>`:S.cam.found?`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}Atpazīts — turiet stabili</span>`:`<span class="pill" style="background:#2a312e;color:#fff">Meklē skaitītāju…</span>`}</div>
+  <div class="modes" ${AI?'hidden':''}><div class="seg"><button class="${S.cam.auto?'on':''}" data-act="auto" data-v="1">Automātiski</button><button class="${S.cam.auto?'':'on'}" data-act="auto" data-v="0">Ar pogu</button></div></div>
+  <div class="cbot"><button class="side" data-act="manual"><span class="circ">${ico('pen',20)}</span>Ar roku</button><button class="shutter" data-act="shoot" aria-label="Uzņemt"></button>${AI?`<label class="side" style="cursor:pointer"><span class="circ">${ico('image',20)}</span>Bilde<input type="file" accept="image/*" id="gal" hidden></label>`:`<button class="side" data-act="skip"><span class="circ">${ico('chevR',20)}</span>Izlaist</button>`}</div>
+  <div class="busy" id="busy" hidden><span class="spin"></span>Nolasa…</div>
  </div>`;}
 function startCam(){
  const v=$('#vid');
- const go=()=>{camTimers.push(setTimeout(()=>{S.cam.found=true;const c=$('#cam');if(c){c.classList.add('found');$('#hint').innerHTML=`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}Atpazīts — turiet stabili</span>`;}
+ const go=()=>{if(S.cam.demo==='ai')return;camTimers.push(setTimeout(()=>{S.cam.found=true;const c=$('#cam');if(c){c.classList.add('found');$('#hint').innerHTML=`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}Atpazīts — turiet stabili</span>`;}
   if(S.cam.auto)camTimers.push(setTimeout(()=>shoot(),900));},1300));};
  if(stream){v.srcObject=stream;v.style.display='block';go();return;}
  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!S.cam.noCam){
-  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false}).then(s=>{if(S.view!=='cam'){s.getTracks().forEach(t=>t.stop());return;}stream=s;const vv=$('#vid');if(vv){vv.srcObject=s;vv.style.display='block';}go();}).catch(()=>{S.cam.noCam=true;go();});
- }else go();
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false}).then(s=>{if(S.view!=='cam'){s.getTracks().forEach(t=>t.stop());return;}stream=s;const vv=$('#vid');if(vv){vv.srcObject=s;vv.style.display='block';}go();}).catch(()=>{S.cam.noCam=true;const n=$('#nocam');if(n)n.hidden=false;go();});
+ }else{const n=$('#nocam');if(n)n.hidden=false;go();}
+ $('#gal')?.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>shrink(r.result,1600,.85).then(shootAI);r.readAsDataURL(f);});
 }
 function grabThumb(){const v=$('#vid');if(!stream||!v||!v.videoWidth)return null;const c=document.createElement('canvas');const w=320,h=Math.round(v.videoHeight/v.videoWidth*w);c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);return c.toDataURL('image/jpeg',.6);}
 // demo: viens cipars nolasīts kļūdaini — tā, lai šāda nr. datubāzē nav
 function mangle(sn){const all=new Set(Object.values(METERS).map(m=>m.sn));const i=sn.length-1;for(const k of [4,3,7,1,6]){const s=sn.slice(0,i)+((+sn[i]+k)%10);if(!all.has(s))return s;}return sn.slice(0,i-1)+'99';}
+function grabFrame(max,q){const v=$('#vid');if(!stream||!v||!v.videoWidth)return null;const k=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q);}
+function shrink(src,max,q=.6){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q));};im.onerror=()=>no(new Error('Bildi nevar nolasīt'));im.src=src;});}
+let aiBusy=false;
+async function shootAI(src){
+ if(aiBusy||S.view!=='cam')return;
+ const full=src||grabFrame(1600,.85);if(!full)return toast('Kamera nav pieejama — izvēlies bildi');
+ if(!tok())return toast('AI strādā tikai portālā: vaitkevix.cloud/sh/#skait');
+ aiBusy=true;if(!src)P.insertAdjacentHTML('beforeend','<div class="flash"></div>');const b=$('#busy');if(b)b.hidden=false;
+ try{
+  const r=await fetch(API+'?t='+encodeURIComponent(tok()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'read',img:full})});
+  const j=await r.json().catch(()=>({ok:false,error:'Serveris neatbildēja ('+r.status+')'}));
+  if(!j.ok)throw new Error(j.error||'Neizdevās nolasīt');
+  aiResult(j,await shrink(full,480));
+ }catch(e){toast(e.message||'Neizdevās nolasīt');}
+ finally{aiBusy=false;const b2=$('#busy');if(b2)b2.hidden=true;}
+}
+const nd=s=>String(s||'').replace(/\D/g,'');
+function aiResult(j,thumb){
+ if(S.view!=='cam')return;
+ if(!j.meter&&!j.serial&&!j.reading)return toast(j.note||'Skaitītājs nav atpazīts — pietuvini un mēģini vēlreiz');
+ const m0=METERS[S.cam.mid],o=obj(m0.oid),sn=j.serial||'',k=nd(sn);
+ const hit=k.length>=4&&meters(o).find(m=>nd(m.sn)===k);
+ const other=!hit&&k.length>=4&&Object.values(METERS).find(m=>nd(m.sn)===k);
+ let val=j.reading&&!/\?/.test(j.reading)?parseFloat(j.reading):null;if(val!=null&&isNaN(val))val=null;
+ stopCam();
+ const base={oid:o.id,target:m0.id,sn:sn||'nav salasāms',val,conf:j.conf,thumb,note:'',ai:j};
+ const fix=(m,v)=>v==null?null:m.kind==='el'?Math.round(v):r3(v);
+ if(hit){S.draft={...base,mid:hit.id,val:fix(hit,val)};go('check');}
+ else if(other){S.oid=other.oid;S.draft={...base,oid:other.oid,mid:other.id,val:fix(other,val)};go('check');toast('Šis skaitītājs ir objektā '+obj(other.oid).addr);}
+ else{S.draft={...base,mid:null,kindGuess:j.kind};go('mis');}
+}
 function shoot(){
  if(S.view!=='cam')return;
+ if(S.cam.demo==='ai')return shootAI();
  const m=METERS[S.cam.mid];P.insertAdjacentHTML('beforeend','<div class="flash"></div>');
  const thumb=grabThumb();const sc=S.cam.demo;
- let val=m.prev+m.avg*rr(.8,1.2);if(sc==='anom')val=m.prev-m.avg*rr(1.2,2);
+ const pv=m.prev??100,av=m.avg||1;let val=pv+av*rr(.8,1.2);if(sc==='anom')val=pv-av*rr(1.2,2);
  val=m.kind==='el'?Math.round(val):r3(val);
  stopCam();
  S.draft={oid:m.oid,mid:sc==='mis'?null:m.id,target:m.id,sn:sc==='mis'?mangle(m.sn):m.sn,val,conf:sc==='mis'?71:rr(94,99)|0,thumb,note:'',manual:false};
  setTimeout(()=>go(sc==='mis'?'mis':'check'),180);
 }
 
-function stats(m,val){const c=val==null?null:(m.kind==='el'?Math.round(val-m.prev):r3(val-m.prev));const an=val==null?null:anomaly(m,val);
- return `<div class="stat"><span class="l">Iepriekšējais</span><b>${fmt(m.prev,m.kind)}</b><span class="u">${m.prevDate}</span></div>
+function stats(m,val){const c=val==null||m.prev==null?null:(m.kind==='el'?Math.round(val-m.prev):r3(val-m.prev));const an=val==null?null:anomaly(m,val);
+ return `<div class="stat"><span class="l">Iepriekšējais</span><b>${fmt(m.prev,m.kind)}</b><span class="u">${m.prev==null?'jauns skaitītājs':m.prevDate}</span></div>
  <div class="stat" style="${c==null?'':an?'background:var(--err);color:var(--errT)':'background:var(--mint);color:var(--okT)'}"><span class="l">Patēriņš</span><b>${c==null?'—':fmtS(c,m.kind)}</b><span class="u">${KIND[m.kind].u}${an&&an.t==='neg'?' · negatīvs':' · 30 dienās'}</span></div>
  <div class="stat"><span class="l">Vidēji mēnesī</span><b>${fmt(m.avg,m.kind)}</b><span class="u">${KIND[m.kind].u} · 12 mēn.</span></div>`;}
-function anomaly(m,val){const c=val-m.prev;
+function anomaly(m,val){if(m.prev==null)return null;const c=val-m.prev;
  if(c<0)return{t:'neg',h:'Negatīvs patēriņš',p:'Jaunais rādījums ir mazāks par iepriekšējo. Pārbaudi ciparus vai atzīmē, ka skaitītājs nomainīts.'};
- if(c>3*m.avg)return{t:'big',h:'Pārāk liels patēriņš',p:`Patēriņš ${fmt(c,m.kind)} ${KIND[m.kind].u} — vairāk nekā 3× virs vidējā (${fmt(m.avg,m.kind)}). Pārbaudi ciparus.`};
+ if(m.avg&&c>3*m.avg)return{t:'big',h:'Pārāk liels patēriņš',p:`Patēriņš ${fmt(c,m.kind)} ${KIND[m.kind].u} — vairāk nekā 3× virs vidējā (${fmt(m.avg,m.kind)}). Pārbaudi ciparus.`};
  return null;}
 function anomHTML(an){return an?`<div class="card errb" style="padding:16px;gap:6px"><div class="row" style="align-items:flex-start">${ico('alert',24,'var(--errT)',2.2)}<div class="col grow" style="gap:4px"><b style="font-size:16px;font-weight:800">${an.h}</b><span style="font-size:14px;font-weight:500;color:#6e241d">${an.p}</span></div></div></div>`:'';}
 
 function vCheck(){
- const D=S.draft,m=METERS[D.mid],an=D.val==null?null:anomaly(m,D.val),nx=nextMeter(m.oid,m.id),matched=D.sn===m.sn&&!D.manual;
+ const D=S.draft,m=METERS[D.mid],an=D.val==null?null:anomaly(m,D.val),nx=nextMeter(m.oid,m.id),matched=nd(D.sn)===nd(m.sn)&&!!nd(m.sn)&&!D.manual;
  return `<div class="scroll">
  ${head('Pārbaudīt rādījumu',obj(m.oid).addr,'obj')}
- ${D.manual?'':`<div class="photo">${D.thumb?`<img src="${D.thumb}" alt="Uzņemtā bilde">`:''}<div class="box">${digitsHTML(D.val,m.kind)}</div><div class="row g8"><span class="m12" style="color:#b4bdb8">Nr. ${esc(D.sn)}</span><span class="pill" style="background:#7fd1ae;color:#0d1210">Drošums ${D.conf}%</span></div></div>`}
+ ${D.manual?'':`<div class="photo">${D.thumb?`<img src="${D.thumb}" alt="Uzņemtā bilde">`:''}${D.val!=null?`<div class="box">${digitsHTML(D.val,m.kind)}</div>`:''}<div class="row g8"><span class="m12" style="color:#b4bdb8">Nr. ${esc(D.sn)}</span><span class="pill" style="background:#7fd1ae;color:#0d1210">Drošums ${D.conf}%</span></div></div>`}
  <div class="card mint" style="padding:16px"><div class="row"><span class="circ" style="background:var(--okT);color:#fff;width:40px;height:40px">${ico('check',20)}</span><div class="col grow"><b style="font-size:16px;font-weight:800">${D.manual?'Ievade ar roku':matched?'Skaitītājs atrasts':'Piesaistīts ar roku'}</b><span style="font-size:14px;font-weight:600;color:var(--i2)">Dz. ${m.apt} · ${KIND[m.kind].n}${m.place?' · '+m.place:''}</span></div></div>
   <div class="row g6"><span class="pill p-w" style="color:var(--okT)">${ico('hash',13,'currentColor',2.5)}${matched?'Sērijas nr. sakrīt ar datubāzi':m.sn}</span>${D.newSn?`<span class="pill p-acc">Jauns: ${esc(D.newSn)}</span>`:''}</div></div>
+ ${D.ai&&(D.ai.note||D.val==null)?`<div class="card warnb" style="padding:12px 14px;gap:2px"><b class="t14">AI: ${D.ai.reading?esc(D.ai.reading):'rādījums nav salasāms'}</b>${D.ai.note?`<span class="s13" style="color:#5e4310">${esc(D.ai.note)}</span>`:''}${D.val==null?'<span class="s13" style="color:#5e4310">Ievadi rādījumu ar roku</span>':''}</div>`:''}
  <div class="card" id="rc" style="${an?'box-shadow:inset 0 0 0 1.5px var(--errT)':''}">
-  <label class="col" for="val"><span class="lab" style="color:var(--i3)">Rādījums, ${KIND[m.kind].u}</span><input id="val" class="readinp" inputmode="decimal" autocomplete="off" value="${D.val==null?'':fmt(D.val,m.kind).replace(/\s/g,' ')}" placeholder="${fmt(m.prev,m.kind)}"></label>
+  <label class="col" for="val"><span class="lab" style="color:var(--i3)">Rādījums, ${KIND[m.kind].u}</span><input id="val" class="readinp" inputmode="decimal" autocomplete="off" value="${D.val==null?'':fmt(D.val,m.kind).replace(/\s/g,' ')}" placeholder="${m.prev==null?'Rādījums':fmt(m.prev,m.kind)}"></label>
   <div class="row g8" id="st" style="align-items:stretch">${stats(m,D.val)}</div>
  </div>
  <div id="an">${anomHTML(an)}</div>
@@ -334,14 +382,15 @@ function vMis(){
  const hl=(sn)=>{let j=0;return[...sn].map(c=>{if(!/\d/.test(c))return c;const bad=c!==ds[j++];return bad?`<em>${c}</em>`:c;}).join('');};
  return `<div class="scroll">
  ${head('Sērijas nr. nesakrīt',o.addr,'obj')}
- <div class="photo">${D.thumb?`<img src="${D.thumb}" alt="Uzņemtā bilde">`:''}<div class="box w"><b style="font:700 22px var(--mono);color:#fff">Nr. ${esc(D.sn)}</b></div><span class="pill" style="background:#f0b44c;color:#2a1c00">Drošums ${D.conf}%</span></div>
- <div class="card warnb" style="padding:16px"><div class="row" style="align-items:flex-start">${ico('alert',24,'var(--warnT)',2.2)}<div class="col grow" style="gap:4px"><b style="font-size:16px;font-weight:800">Šāda skaitītāja objektā nav</b><span style="font-size:14px;font-weight:500;color:#5e4310">${esc(D.sn)} nav ${esc(o.addr)}. Kļūdains cipars vai nomainīts skaitītājs?</span></div></div></div>
+ <div class="photo">${D.thumb?`<img src="${D.thumb}" alt="Uzņemtā bilde">`:''}<div class="box w" style="max-width:100%"><b style="font:700 18px var(--mono);color:#fff;word-break:break-all">Nr. ${esc(D.sn)}</b></div><span class="pill" style="background:#f0b44c;color:#2a1c00">Drošums ${D.conf}%</span>${D.val!=null?`<span class="m12" style="color:#b4bdb8">Rādījums ${esc(D.ai&&D.ai.reading||String(D.val))}</span>`:''}</div>
+ <div class="card warnb" style="padding:16px"><div class="row" style="align-items:flex-start">${ico('alert',24,'var(--warnT)',2.2)}<div class="col grow" style="gap:4px"><b style="font-size:16px;font-weight:800">${ds?'Šāda skaitītāja objektā nav':'Sērijas nr. nav salasāms'}</b><span style="font-size:14px;font-weight:500;color:#5e4310">${ds?`${esc(D.sn)} nav ${esc(o.addr)}. Kļūdains cipars, nomainīts vai vēl nereģistrēts skaitītājs?`:'Izvēlies skaitītāju vai pārfotografē tuvāk sērijas numuram.'}</span></div></div></div>
  <div class="row between"><b class="t15" style="font-weight:800">Līdzīgākie šajā objektā</b><span class="s13">izvēlies</span></div>
  <div class="card list" role="radiogroup">${cands.length?cands.map(({m,diff})=>`<button class="mrow ${D.sel===m.id?'on next':''}" role="radio" aria-checked="${D.sel===m.id}" data-act="sel" data-v="${m.id}"><span class="radio"></span><div class="col grow"><span class="sn">${hl(m.sn)}</span><span class="s12">Dz. ${m.apt} · ${KIND[m.kind].n} · ${diff===1?'1 cipars atšķiras':diff+' cipari'}</span></div>${tile(m.kind,'t36')}</button>`).join(''):'<p class="s13" style="padding:14px">Līdzīgu nav</p>'}</div>
+ <button class="opt" data-act="addm">${ico('plus',20)}<span class="col grow"><span>Pievienot kā jaunu skaitītāju</span><span class="s12">Izvēlies dzīvokli un veidu</span></span>${ico('chevR',18,'var(--i3)')}</button>
  <button class="opt" data-act="pick">${ico('list',20)}<span class="grow">Izvēlēties dzīvokli ar roku</span>${ico('chevR',18,'var(--i3)')}</button>
  <button class="opt" data-act="newmeter" ${D.sel?'':'disabled'}>${ico('swap',20)}<span class="col grow"><span>Nomainīts — reģistrēt jaunu</span><span class="s12">Vadītājs apstiprinās</span></span>${ico('chevR',18,'var(--i3)')}</button>
  </div>
- <div class="cta"><button class="btn" data-act="attach" ${D.sel?'':'disabled'}>${ico('check',18,'#fff',2.4)}${D.sel?`Piesaistīt dz. ${METERS[D.sel].apt} skaitītājam`:'Izvēlies skaitītāju'}</button></div>`;}
+ <div class="cta"><div class="row g8"><button class="circ" style="width:56px;height:56px" data-act="retake" aria-label="Pārfotografēt">${ico('camera',20)}</button><button class="btn grow" data-act="attach" ${D.sel?'':'disabled'}>${ico('check',18,'#fff',2.4)}${D.sel?`Piesaistīt dz. ${METERS[D.sel].apt}`:'Izvēlies skaitītāju'}</button></div></div>`;}
 
 function vQueue(){
  const items=[...DB.queue].reverse().slice(0,40);const w=DB.queue.filter(q=>q.st==='wait'||q.st==='send').length,e=DB.queue.filter(q=>q.st==='err').length,ok=DB.queue.filter(q=>q.st==='ok').length;
@@ -374,7 +423,7 @@ function vSum(){
 function sheetHTML(){const sh=S.sheet;if(!sh)return'';
  if(sh.t==='meter'){const m=METERS[sh.mid];const r=DB.read[m.id];
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="Skaitītājs" data-stop>
-  <div class="grab"></div><div class="row">${tile(m.kind)}<div class="col grow"><b style="font-size:17px;font-weight:800">Dz. ${m.apt} · ${KIND[m.kind].n}</b><span class="m12">${m.sn} · iepr. ${fmt(m.prev,m.kind)} ${KIND[m.kind].u} (${m.prevDate})</span></div></div>
+  <div class="grab"></div><div class="row">${tile(m.kind)}<div class="col grow"><b style="font-size:17px;font-weight:800">Dz. ${m.apt} · ${KIND[m.kind].n}</b><span class="m12">${m.sn} · ${m.prev==null?'jauns, bez iepriekšējā':'iepr. '+fmt(m.prev,m.kind)+' '+KIND[m.kind].u+' ('+m.prevDate+')'}</span></div></div>
   ${r?`<div class="card" style="padding:14px;gap:4px"><span class="s12">Nolasīts</span><b style="font:700 22px var(--mono)">${fmt(r.val,m.kind)} ${KIND[m.kind].u}</b>${r.note?`<span class="s13" style="color:var(--errT)">${esc(r.note)}</span>`:''}${r.newSn?`<span class="s13" style="color:var(--accT)">Jauns skaitītājs: ${esc(r.newSn)}</span>`:''}</div>`:''}
   <button class="opt" data-act="scanm" data-v="${m.id}">${ico('camera',20)}<span class="grow">${r?'Nolasīt vēlreiz':'Skenēt šo skaitītāju'}</span></button>
   <button class="opt" data-act="manualm" data-v="${m.id}">${ico('pen',20)}<span class="grow">Ievadīt ar roku</span></button>
@@ -387,8 +436,14 @@ function sheetHTML(){const sh=S.sheet;if(!sh)return'';
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="Jauns skaitītājs" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">Skaitītājs nomainīts</b><span class="s13">Vecais: ${METERS[sh.mid].sn}. Jauno sērijas nr. apstiprinās vadītājs.</span>
   <input id="newsn" class="card" style="padding:16px;font:700 18px var(--mono);outline:none" value="${esc(sh.sn||'')}" placeholder="Jaunais sērijas nr." autocomplete="off">
   <button class="btn" data-act="newsnok">${ico('check',18,'#fff',2.4)}Saglabāt</button></div></div>`;}
+ if(sh.t==='addm'){const o=obj(S.draft.oid),tg=METERS[S.draft.target];const kg=S.draft.kindGuess||tg.kind;
+  return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="Jauns skaitītājs" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">Jauns skaitītājs · ${esc(o.addr)}</b>
+  <span class="fl">Dzīvoklis</span><input id="am_apt" class="card" style="padding:14px;font-size:16px;font-weight:700;outline:none" inputmode="numeric" value="${tg.apt}">
+  <span class="fl">Veids</span><select id="am_kind">${Object.keys(KIND).map(k=>`<option value="${k}" ${k===kg?'selected':''}>${KIND[k].n}</option>`).join('')}</select>
+  <span class="fl">Sērijas nr.</span><input id="am_sn" class="card" style="padding:14px;font:700 17px var(--mono);outline:none" value="${esc(nd(S.draft.sn)?S.draft.sn:'')}" autocomplete="off">
+  <button class="btn" data-act="addmok">${ico('check',18,'#fff',2.4)}Pievienot un nolasīt</button></div></div>`;}
  if(sh.t==='menu'){
-  return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="Izvēlne" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">Prototips</b><span class="s13">Dati ir izdomāti un glabājas tikai šajā pārlūkā. Sērijas nr. un rādījuma atpazīšana ir simulēta.</span>
+  return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="Izvēlne" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">Prototips</b><span class="s13">Dati ir izdomāti un glabājas tikai šajā pārlūkā. Režīmā «AI» sērijas nr. un rādījumu nolasa no īstas bildes (vajag portāla sesiju); pārējie režīmi ir demo.</span>
   <button class="opt" data-act="online">${ico(DB.online?'cloudOff':'cloud',20)}<span class="grow">${DB.online?'Simulēt bezsaisti':'Atjaunot savienojumu'}</span></button>
   <button class="opt" data-act="reset">${ico('undo',20)}<span class="grow">Atiestatīt demo datus</span></button>
   <span class="s12" style="text-align:center;margin-top:6px">© VAITKEVIX, SIA</span></div></div>`;}
@@ -423,13 +478,13 @@ function pump(){if(pumping||!DB.online)return;const q=DB.queue.find(x=>x.st==='w
  setTimeout(()=>{q.st='ok';delete q.thumb;DB.read[q.mid]&&(DB.read[q.mid].sent=1);pumping=false;save();if(S.view==='queue'||S.view==='objs')render();pump();},700);}
 function csv(){
  const o=obj(S.oid||OBJECTS[0].id);const rows=[['Objekts','Dzīvoklis','Veids','Sērijas nr.','Iepriekšējais','Iepr. datums','Rādījums','Patēriņš','Mērv.','Statuss','Piezīme','Laiks']];
- meters(o).forEach(m=>{const r=DB.read[m.id];const c=r?(m.kind==='el'?Math.round(r.val-m.prev):r3(r.val-m.prev)):'';
-  rows.push([o.addr,m.apt,KIND[m.kind].n,m.sn,fmt(m.prev,m.kind),m.prevDate,r?fmt(r.val,m.kind):'',r?fmt(c,m.kind):'',KIND[m.kind].u,DB.noacc[m.id]?'Nav piekļuves':r?(r.newSn?'Nomainīts':r.note?'Anomālija':'Nolasīts'):'Nav nolasīts',r?(r.note||(r.newSn?'Jauns '+r.newSn:'')):'',r?new Date(r.ts).toLocaleString('lv-LV'):'']);});
+ meters(o).forEach(m=>{const r=DB.read[m.id];const c=r&&m.prev!=null?(m.kind==='el'?Math.round(r.val-m.prev):r3(r.val-m.prev)):null;
+  rows.push([o.addr,m.apt,KIND[m.kind].n,m.sn,fmt(m.prev,m.kind),m.prevDate,r?fmt(r.val,m.kind):'',c!=null?fmt(c,m.kind):'',KIND[m.kind].u,DB.noacc[m.id]?'Nav piekļuves':r?(r.newSn?'Nomainīts':r.note?'Anomālija':'Nolasīts'):'Nav nolasīts',r?(r.note||(r.newSn?'Jauns '+r.newSn:'')):'',r?new Date(r.ts).toLocaleString('lv-LV'):'']);});
  const s='﻿'+rows.map(r=>r.map(v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(';')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));a.download=`skaititaji-${o.addr.replace(/[^\p{L}\d]+/gu,'-')}-2026-12.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('CSV lejupielādēts');}
 function pdf(){
  const o=obj(S.oid||OBJECTS[0].id);const w=window.open('','_blank');if(!w)return toast('Atļauj uznirstošos logus');
- const tr=meters(o).map(m=>{const r=DB.read[m.id];return `<tr><td>${m.apt}</td><td>${KIND[m.kind].n}</td><td>${m.sn}</td><td>${fmt(m.prev,m.kind)}</td><td>${r?fmt(r.val,m.kind):'—'}</td><td>${r?fmt(r.val-m.prev,m.kind):''}</td><td>${KIND[m.kind].u}</td><td>${DB.noacc[m.id]?'Nav piekļuves':r?esc(r.note||r.newSn||''):''}</td></tr>`;}).join('');
+ const tr=meters(o).map(m=>{const r=DB.read[m.id];return `<tr><td>${m.apt}</td><td>${KIND[m.kind].n}</td><td>${m.sn}</td><td>${fmt(m.prev,m.kind)}</td><td>${r?fmt(r.val,m.kind):'—'}</td><td>${r&&m.prev!=null?fmt(r.val-m.prev,m.kind):''}</td><td>${KIND[m.kind].u}</td><td>${DB.noacc[m.id]?'Nav piekļuves':r?esc(r.note||r.newSn||''):''}</td></tr>`;}).join('');
  w.document.write(`<!doctype html><meta charset="utf-8"><title>Skaitītāju nolasīšanas akts</title><style>body{font:12px Manrope,Arial,sans-serif;margin:24px;color:#17201c}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cfd6d2;padding:5px 6px;text-align:left}th{background:#f1f4f2}</style><h1>Skaitītāju nolasīšanas akts</h1><div>${esc(o.addr)} · decembris 2026</div><table><tr><th>Dz.</th><th>Veids</th><th>Sērijas nr.</th><th>Iepr.</th><th>Rādījums</th><th>Patēriņš</th><th>Mērv.</th><th>Piezīme</th></tr>${tr}</table><p style="margin-top:24px">Nolasīja: ____________________ &nbsp; Paraksts: ____________</p><p style="color:#6d7672">© VAITKEVIX, SIA</p><script>print()<\/script>`);w.document.close();}
 
 /* ---------- notikumi ---------- */
@@ -459,6 +514,11 @@ P.addEventListener('click',e=>{
  case 'replaced':S.sheet={t:'newsn',mid:S.draft.mid,sn:''};render();break;
  case 'sel':S.draft.sel=v;render();break;
  case 'pick':S.sheet={t:'pick'};render();break;
+ case 'addm':S.sheet={t:'addm'};render();break;
+ case 'addmok':{const apt=parseInt($('#am_apt').value,10),kind=$('#am_kind').value,sn=$('#am_sn').value.trim();if(!(apt>0))return toast('Ievadi dzīvokļa nr.');if(!sn)return toast('Ievadi sērijas nr.');
+  const ex=Object.values(METERS).find(m=>nd(m.sn)===nd(sn)&&nd(sn));if(ex)return toast('Šāds sērijas nr. jau ir: dz. '+ex.apt);
+  const m={id:S.draft.oid+'-n'+Date.now().toString(36),oid:S.draft.oid,apt,kind,sn,place:'',prev:null,avg:null,prevDate:'',added:Date.now()};DB.extra.push(m);attachMeter(m);save();
+  S.draft.mid=m.id;S.draft.sn=sn;if(S.draft.val!=null)S.draft.val=kind==='el'?Math.round(S.draft.val):r3(S.draft.val);S.sheet=null;go('check');toast('Pievienots: dz. '+apt+' · '+KIND[kind].s);break;}
  case 'pickm':S.draft.sel=v;S.draft.mid=v;S.draft.sn=METERS[v].sn;S.sheet=null;go('check');break;
  case 'attach':S.draft.mid=S.draft.sel;go('check');break;
  case 'newmeter':S.sheet={t:'newsn',mid:S.draft.sel,sn:S.draft.sn};render();break;
@@ -471,7 +531,7 @@ P.addEventListener('click',e=>{
  case 'pdf':pdf();break;
  case 'send':toast('Prototipā netiek sūtīts — būs e-pasts pārvaldniekam');break;
  case 'menu':S.sheet={t:'menu'};render();break;
- case 'reset':localStorage.removeItem(KEY);DB=load();S.oid=null;S.q='';go('objs');toast('Demo dati atiestatīti');break;
+ case 'reset':localStorage.removeItem(KEY);location.reload();break;
  }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render();}if(e.key==='Enter'&&S.view==='check'&&e.target.id==='val'){e.preventDefault();confirm();}});
