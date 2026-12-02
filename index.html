@@ -359,7 +359,7 @@ async function shootAI(src){
  aiBusy=true;if(!src)P.insertAdjacentHTML('beforeend','<div class="flash"></div>');const b=$('#busy');if(b)b.hidden=false;
  try{
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
-  const r=await fetch(API+'?t='+encodeURIComponent(tok()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'read',img:full}),signal:ac.signal}).catch(e=>{throw new Error(e.name==='AbortError'?'AI neatbildēja — mēģini vēlreiz':'Nav savienojuma');}).finally(()=>clearTimeout(tm));
+  const r=await fetch(API+'?t='+encodeURIComponent(tok()),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'read',img:full,anorm:REAL?(S.cam.oid||S.oid||''):'',sns:(()=>{const o=obj((METERS[S.cam.mid]||{}).oid||S.cam.oid||S.oid);return o?meters(o).map(m=>m.sn):[];})()}),signal:ac.signal}).catch(e=>{throw new Error(e.name==='AbortError'?'AI neatbildēja — mēģini vēlreiz':'Nav savienojuma');}).finally(()=>clearTimeout(tm));
   const j=await r.json().catch(()=>({ok:false,error:'Serveris neatbildēja ('+r.status+')'}));
   if(!j.ok)throw new Error(j.error||'Neizdevās nolasīt');
   aiResult(j,await shrink(full,480));
