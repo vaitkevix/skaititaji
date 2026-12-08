@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f1f4f2">
-<title>Skaitītāju nolasīšana — prototips</title>
+<title>Skaitītāji</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,22 +13,23 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
+<script>/* tēma: kopīga ar portālu (localStorage sh_theme); bez atslēgas — gaišā */(function(){function a(t){document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');var m=document.querySelector('meta[name=theme-color]');if(m&&!document.querySelector('.camv'))m.content=t==='dark'?'#0b120f':'#f1f4f2';}var t='';try{t=localStorage.getItem('sh_theme')||'';}catch(e){}a(t);addEventListener('storage',function(e){if(e.key==='sh_theme')a(e.newValue);});addEventListener('message',function(e){if(e.data&&e.data.sh==='theme')a(e.data.t);});window.SHTHEME=a;})();</script>
+<link rel="stylesheet" href="https://vaitkevix.cloud/sh/ui/sh-ui.css?v=1">
 <script src="https://vaitkevix.cloud/sh/ui/sh-i18n.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f1f4f2;--s:#fff;--s2:#f3f5f4;--ink:#17201c;--i2:#4a534f;--i3:#6d7672;--acc:#e2ddf2;--accT:#4b3f7a;--mint:#d6e8e1;--okT:#2f6b52;--blue:#dbe8f3;--blueT:#2b5679;--rose:#f6dede;--roseT:#9a3b3b;--peach:#f6e2d3;--peachT:#9a5a2b;--sun:#f3edc9;--sunT:#7a6a14;--warn:#f7e3c4;--warnT:#8a5a12;--err:#f6d9d6;--errT:#a3352b;--line:#e3e8e5;--mono:'JetBrains Mono',ui-monospace,monospace}
+:root{--bg:var(--u-bg);--s:var(--u-surf);--s2:var(--u-field);--ink:var(--u-ink);--i2:var(--u-ink-2);--i3:var(--u-ink-3);--acc:var(--u-info-bg);--accT:var(--u-info);--mint:var(--u-ok-bg);--okT:var(--u-ok);--blue:#dbe8f3;--blueT:#2b5679;--rose:#f6dede;--roseT:#9a3b3b;--peach:#f6e2d3;--peachT:#9a5a2b;--sun:#f3edc9;--sunT:#7a6a14;--warn:var(--u-warn-bg);--warnT:var(--u-warn);--err:var(--u-bad-bg);--errT:var(--u-bad);--line:var(--u-line);--mono:'JetBrains Mono',ui-monospace,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:Manrope,system-ui,sans-serif;background:#e6ebe8;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--u-bg);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accT);outline-offset:2px}
-#phone{width:100%;max-width:430px;margin:0 auto;height:100dvh;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden}
-@media(min-width:600px){#phone{width:390px;height:844px;margin:24px auto;border-radius:36px;box-shadow:0 12px 40px rgba(16,32,26,.12)}}
-.scroll{flex:1;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 20px 20px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
-.cta{padding:12px 20px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;background:var(--bg)}
-.tabs+.cta,.cta.wt{padding-bottom:12px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--u-brand);outline-offset:2px}
+#phone{width:100%;height:100dvh;background:var(--u-bg);position:relative;display:flex;flex-direction:column;overflow:hidden;--px:max(20px,calc((100% - 760px)/2))}
+#phone.white{background:var(--u-surf)}
+.scroll{flex:1;overflow-y:auto;padding:calc(8px + env(safe-area-inset-top)) var(--px) 20px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.cta{padding:12px var(--px) calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;background:transparent}
 h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .sub{font-size:15px;font-weight:500;color:var(--i2);margin-top:4px}
 .row{display:flex;align-items:center;gap:12px;min-width:0}
@@ -36,9 +37,9 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .g6{gap:6px}.g8{gap:8px}.wrap{flex-wrap:wrap}
 .grow{flex:1;min-width:0}
 .col{display:flex;flex-direction:column;gap:2px;min-width:0}
-.card{background:var(--s);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.card.list{padding:6px;gap:2px;border-radius:22px}
-.acc{background:var(--acc)}.mint{background:var(--mint)}.warnb{background:var(--warn)}.errb{background:var(--err)}.dark{background:var(--ink);color:#fff}
+.card{background:var(--s);border:1px solid var(--u-line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card.list{padding:6px;gap:2px;border-radius:16px}
+.acc{background:var(--acc)}.mint{background:var(--mint)}.warnb{background:var(--warn)}.errb{background:var(--err)}.dark{background:var(--u-dark);color:var(--u-on-dark)}
 .lab{font-size:13px;font-weight:700}
 .big{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .of{font-size:17px;font-weight:700;color:var(--i2)}
@@ -50,19 +51,21 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0}
 .pill svg{flex-shrink:0}
 .p-ok{background:var(--mint);color:var(--okT)}.p-err{background:var(--err);color:var(--errT)}.p-warn{background:var(--warn);color:var(--warnT)}.p-acc{background:var(--acc);color:var(--accT)}.p-s{background:var(--s2);color:var(--i2)}.p-w{background:#fff;color:var(--ink)}.p-ink{background:var(--ink);color:#fff}.p-blue{background:var(--blue);color:var(--blueT)}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:16px 22px;font-size:16px;font-weight:700;background:var(--ink);color:#fff;min-height:54px;transition:transform .12s}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:0 18px;font-size:18px;font-weight:800;background:var(--u-dark);color:var(--u-on-dark);min-height:60px;transition:transform .12s}
 .btn:active{transform:scale(.97)}
-.btn.light{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.btn.sm{padding:14px 12px;font-size:15px}
+.btn.light{background:var(--u-surf);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{padding:0 12px;font-size:16px;min-height:52px}
 .btn[disabled]{opacity:.45}
-.circ{width:44px;height:44px;border-radius:999px;background:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.circ{width:44px;height:44px;border-radius:999px;background:var(--u-surf);color:var(--u-ink);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .tile{width:42px;height:42px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .tile.t36{width:36px;height:36px;border-radius:12px}.tile.t30{width:30px;height:30px;border-radius:10px}
 .bar{height:8px;border-radius:4px;background:var(--s2);overflow:hidden;flex:1}
 .bar>i{display:block;height:100%;border-radius:4px;background:var(--ink)}
 .bar.w{background:#fff;height:10px}
-.search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:0 18px;color:var(--i3)}
-.search input{flex:1;padding:14px 0;font-size:15px;font-weight:500;color:var(--ink);outline:none}
+.search{display:flex;align-items:center;gap:10px;background:var(--u-surf);border:1px solid var(--u-line);border-radius:12px;padding:0 16px;min-height:52px;color:var(--i3)}
+.search:focus-within{outline:2px solid var(--u-brand);outline-offset:1px}
+.search input{flex:1;min-width:0;padding:13px 0;font-size:16px;font-weight:600;color:var(--ink);outline:none}
+.search input::placeholder{color:var(--u-ink-3)}
 .objc{text-align:left;width:100%}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -92,17 +95,24 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .radio{width:22px;height:22px;border-radius:999px;box-shadow:inset 0 0 0 2px #c3cac6;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .on .radio{background:var(--ink);box-shadow:none}.on .radio:after{content:'';width:8px;height:8px;border-radius:9px;background:#fff}
 .sn{font:700 16px var(--mono)}.sn em{font-style:normal;color:var(--errT)}
-textarea{width:100%;background:#fff;border-radius:18px;padding:14px;font-size:15px;font-weight:500;resize:none;min-height:70px;outline:none;box-shadow:inset 0 0 0 1px var(--line)}
-.sheetbg{position:absolute;inset:0;background:rgba(10,16,13,.35);display:flex;align-items:flex-end;z-index:20;animation:fade .15s}
-.sheet{background:var(--bg);width:100%;border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:up .2s cubic-bezier(.2,.8,.2,1)}
+textarea{width:100%;background:var(--u-surf);border-radius:18px;padding:14px;font-size:15px;font-weight:500;resize:none;min-height:70px;outline:none;box-shadow:inset 0 0 0 1px var(--line)}
+.sheetbg{position:absolute;inset:0;justify-content:center;background:rgba(10,16,13,.35);display:flex;align-items:flex-end;z-index:20;animation:fade .15s}
+.sheet{background:var(--u-bg);width:100%;max-width:760px;max-height:92%;overflow:auto;border-radius:24px 24px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:up .2s cubic-bezier(.2,.8,.2,1)}
 .sheet .grab{width:40px;height:5px;border-radius:9px;background:#c9cfcc;align-self:center;margin-bottom:6px}
-.opt{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:14px 16px;font-size:15px;font-weight:700;text-align:left;width:100%}
+.opt{display:flex;align-items:center;gap:12px;background:var(--u-surf);border:1px solid var(--u-line);border-radius:12px;padding:12px 16px;min-height:60px;font-size:16px;font-weight:800;text-align:left;width:100%;color:var(--u-ink)}
+.opt:disabled{opacity:.45}
 @keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:0}}
-.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:700;z-index:30;white-space:nowrap;animation:fade .2s}
-/* kamera */
-.cam{position:absolute;inset:0;background:#0d1210;color:#fff;overflow:hidden}
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:var(--u-dark);color:var(--u-on-dark);border-radius:12px;padding:12px 16px;font-size:15px;max-width:calc(100% - 40px);white-space:normal!important;text-align:center;font-weight:700;z-index:30;white-space:nowrap;animation:fade .2s}
+/* kamera (Figma 20.3): tumšs fons, kamera rāmī r12, paziņojums zem tā, divas pogas apakšā */
+.camv{position:absolute;inset:0;z-index:1;background:#17201c;color:#fff;display:flex;flex-direction:column;gap:14px;padding:calc(8px + env(safe-area-inset-top)) var(--px) calc(16px + env(safe-area-inset-bottom))}
+.camv .u-back{color:#fff;max-width:100%;min-width:0}.camv .u-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chead{display:flex;align-items:center;gap:8px;min-height:44px}.chead .u-back{flex:1}
+.cbtn{flex:none;width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.cbtn.on{background:#ffd34d;color:#1a1d1c}
+.ctitle{margin-top:-8px;font:600 14px/1.3 Manrope,sans-serif;color:#b4bdb8;min-height:18px}.ctitle b{color:#fff;font-weight:800}
+.cam{position:relative;flex:1;min-height:220px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#c9d6cf,#9fb3a8);color:#fff}
 .cam video,.cam .sim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cam .sim{background:linear-gradient(#333a36,#4a4f4b 50%,#121614)}
+.cam .sim{background:linear-gradient(135deg,#c9d6cf,#9fb3a8)}.cam .sim.dk{background:linear-gradient(#333a36,#4a4f4b 50%,#121614)}
 .cam .pipe{position:absolute;left:0;right:0;top:calc(50% - 30px);height:46px;background:#5b615d}
 .meter{position:absolute;left:50%;top:calc(50% - 7px);width:270px;height:270px;margin:-135px 0 0 -135px;border-radius:50%;background:#a9aea8;box-shadow:0 18px 40px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
 .meter .face{width:232px;height:232px;border-radius:50%;background:#eef0ea;box-shadow:inset 0 0 0 3px #7d837e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#222622}
@@ -112,41 +122,52 @@ textarea{width:100%;background:#fff;border-radius:18px;padding:14px;font-size:15
 .det.sn{border-color:#c9bdf5;background:rgba(201,189,245,.12)}
 .found .det{opacity:1}
 .ocrc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.ocrst{position:absolute;left:50%;transform:translateX(-50%);top:calc(112px + env(safe-area-inset-top));z-index:3;white-space:nowrap}
-.corners{position:absolute;left:50%;top:calc(50% - 7px);width:310px;height:310px;margin:-155px 0 0 -155px;transition:transform .3s}
-.found .corners{transform:scale(.97)}
-.ctop{position:absolute;left:20px;right:20px;top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ctop .circ,.cbot .circ{background:#2a312e;color:#fff}.ctop .circ.on{background:#ffd34d;color:#1a1d1c}
-.ctitle{text-align:center;min-width:0}.ctitle b{display:block;font-size:15px}.ctitle span{font-size:12px;color:#b4bdb8;font-weight:600}
-.cmid{position:absolute;left:0;right:0;top:calc(72px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px}
-.seg{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px;gap:2px}
-.seg button{padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
-.seg button.on{background:#fff;color:var(--ink)}
-.seg.sm button{padding:5px 10px;font-size:12px}
-.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(196px + env(safe-area-inset-bottom));white-space:nowrap}
+.corners{position:absolute;left:50%;top:calc(50% - 7px);width:min(310px,86%);height:auto;aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .3s;pointer-events:none}
+.found .corners{transform:translate(-50%,-50%) scale(.97)}
+.hint{position:absolute;left:12px;right:12px;bottom:14px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;text-align:center}
+.hint .ht{display:inline-flex;align-items:center;gap:10px;font:800 15px/1.3 Manrope,sans-serif;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
 .hint .pill{font-size:14px;padding:7px 13px}
-.modes{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom))}
-.cbot{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;padding:0 24px}
-.side{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#fff;width:64px}
-.side .circ{width:48px;height:48px}
-.shutter{width:82px;height:82px;border-radius:50%;box-shadow:inset 0 0 0 4px #fff;display:flex;align-items:center;justify-content:center}
-.shutter:after{content:'';width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .1s}
-.shutter:active:after{transform:scale(.9)}
+.cam.idle .hint{top:0;bottom:0;align-content:center}
+#ocrst:empty{display:none}#ocrst .u-note{width:100%;text-align:left;border:0;cursor:pointer}
+.cbot{display:flex;gap:10px}.cbot>.u-btn{flex:1}
+.camv .u-btn.line{background:#fff;color:#17201c;border-color:#fff}
 .busy{position:absolute;inset:0;background:rgba(10,16,13,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:15px;z-index:5}.busy[hidden]{display:none}
 .spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .spin.dk{width:28px;height:28px;border-color:var(--s2);border-top-color:var(--ink)}
-.imp table{width:100%;border-collapse:collapse;font-size:12px}.imp td,.imp th{padding:6px 8px;border-bottom:1px solid var(--s2);text-align:left;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}.imp th{color:var(--i3);font-weight:700}.imp .tw{overflow:auto;flex-shrink:0;border-radius:16px;background:#fff}
+.imp table{width:100%;border-collapse:collapse;font-size:12px}.imp td,.imp th{padding:6px 8px;border-bottom:1px solid var(--s2);text-align:left;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}.imp th{color:var(--i3);font-weight:700}.imp .tw{overflow:auto;flex-shrink:0;border-radius:16px;background:var(--u-surf)}
 .imp select{width:100%}
-.nocam{position:absolute;left:30px;right:30px;top:42%;text-align:center;color:#b4bdb8;font-size:14px;font-weight:600}
-select{font:inherit;color:inherit;background:#fff;border:0;border-radius:18px;padding:14px;font-size:16px;font-weight:600;width:100%;box-shadow:inset 0 0 0 1px var(--line)}
+.nocam{position:absolute;left:20px;right:20px;top:20px;text-align:center;color:#fff;font-size:15px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.35);z-index:3}
+select{font:inherit;color:inherit;background:var(--u-surf);border:0;border-radius:18px;padding:14px;font-size:16px;font-weight:600;width:100%;box-shadow:inset 0 0 0 1px var(--line)}
 .fl{font-size:12px;font-weight:700;color:var(--i3);margin:4px 0 -4px 4px}
 .flash{position:absolute;inset:0;background:#fff;animation:fl .35s forwards;pointer-events:none}@keyframes fl{to{opacity:0}}
+/* Figma 20.x: galva, saraksti, birkas */
+.hd{display:flex;flex-direction:column;gap:14px}
+.u-head .grow{flex:1;min-width:0}.u-head h1{overflow-wrap:anywhere}
+.ibtn{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--u-line);background:var(--u-surf);color:var(--u-ink);display:inline-flex;align-items:center;justify-content:center}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}
+.u-tabs button .n{font-weight:800}
+.u-card .u-row{min-height:74px}
+.u-row .u-t b,.u-row .u-t small{overflow-wrap:anywhere}
+.u-kpi{text-align:left;font:inherit;color:inherit;cursor:pointer}.u-kpi:disabled{cursor:default}
+.rdbig{display:flex;gap:14px;align-items:flex-start}.rdbig .grow{flex:1;min-width:0}
+.rdbig b{font-size:40px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.rdbig p{margin:8px 0 0;font:600 14px/1.35 Manrope,sans-serif;color:var(--u-ink-3)}
+.rdbig img{width:76px;height:76px;border-radius:12px;object-fit:cover;flex:none;background:var(--u-field)}
+.u-row:disabled{opacity:.45;cursor:default}
+a.u-back{text-decoration:none}
+.u-seg button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-row .radio{margin-right:2px}
+.sheet>.u-card{flex:none}
+.u-note>span{min-width:0;overflow-wrap:anywhere}
+button.u-note{font:inherit;font-weight:700;text-align:left}
+.sheet .u-seg button{min-height:44px}
+html[data-theme=dark] .tile{filter:brightness(.85)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{background:#fff}}
 </style>
 </head>
-<body>
-<div id="phone" aria-live="polite"></div>
+<body class="u-app">
+<div id="phone"></div>
 <script>
 'use strict';
 /* valodas LV / RU / EN (sh-i18n.js); LV — noklusētā. Serverim sūtītās vērtības paliek LV, tulko tikai rādīto */
@@ -247,7 +268,7 @@ async function loadObj(id){
  catch(e){if(!(obj(id)||{}).loaded)throw e;toast(e.server?e.message:L3('Bezsaistē — rāda saglabāto sarakstu','Офлайн — показан сохранённый список','Offline — showing saved list'));}
  return obj(id);}
 function cnt(o){if(!REAL||o.loaded){const ms=meters(o);return{n:ms.length,d:ms.filter(isDone).length,p:problems(o).length};}return{n:o.n||0,d:o.r||0,p:o.p||0};}
-function openObj(id){S.oid=id;S.filter='all';if(!REAL)return go('obj');const o=obj(id);S.loading=!(o&&o.loaded);go('obj');loadObj(id).then(()=>{S.loading=false;if(S.view==='obj'||S.view==='sum')render();}).catch(e=>{S.loading=false;toast(e.message);go('objs');});}
+function openObj(id){S.oid=id;S.filter='todo';if(!REAL)return go('obj');const o=obj(id);S.loading=!(o&&o.loaded);go('obj');loadObj(id).then(()=>{S.loading=false;if(S.view==='obj'||S.view==='sum')render();}).catch(e=>{S.loading=false;toast(e.message);go('objs');});}
 const meters=o=>o.apts.flatMap(a=>a.meters);
 const isDone=m=>!!DB.read[m.id];
 const nextMeter=(oid,after)=>{const ms=meters(obj(oid)).filter(m=>!isDone(m)&&!DB.noacc[m.id]);if(after){const i=ms.findIndex(m=>m.id===after);if(i>=0)ms.splice(i,1);}return ms[0]||null;};
@@ -259,70 +280,82 @@ const qPending=()=>DB.queue.filter(q=>q.st!=='ok').length;
 const $=s=>document.querySelector(s);
 const P=$('#phone');
 let toastT;
-function toast(t){clearTimeout(toastT);P.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;P.appendChild(d);toastT=setTimeout(()=>d.remove(),2200);}
+function toast(t){clearTimeout(toastT);P.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;P.appendChild(d);toastT=setTimeout(()=>d.remove(),2200);}
 const bar=(f,cls='')=>`<div class="bar ${cls}"><i style="width:${Math.max(3,Math.round(f*100))}%"></i></div>`;
-const head=(t,sub,back='objs')=>`<div class="row"><button class="circ" data-act="go" data-v="${back}" aria-label="${L3('Atpakaļ','Назад','Back')}">${ico('chevL')}</button><div class="col grow"><b style="font-size:22px;font-weight:800;letter-spacing:-.01em" class="ell">${esc(t)}</b>${sub?`<span class="s13">${esc(sub)}</span>`:''}</div></div>`;
-function tabs(a){const n=qPending();const T=[['building',L3('Objekti','Объекты','Properties'),'objs'],['camera','','scan'],['refresh',L3('Rinda','Очередь','Queue'),'queue'],['chart',L3('Kopsavilkums','Итоги','Summary'),'sum']];
- return `<nav class="tabs">${T.map(([i,l,v],k)=>k===1?`<button class="tab" data-act="scan" aria-label="${L3('Skenēt','Сканировать','Scan')}"><span class="scan">${ico('camera',20,'#fff')}</span></button>`:`<button class="tab ${a===k?'on':''}" data-act="go" data-v="${v}"><span class="ib">${ico(i,20)}</span>${l}${v==='queue'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('')}</nav>`;}
+const IN_FRAME=(()=>{try{return window.top!==window;}catch(e){return true;}})();
+const BACK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+/* «‹ Atpakaļ» (Figma: teksts ar bultu); data-act/v kā citām pogām */
+const back=(t,act='go',v='objs')=>`<button class="u-back" data-act="${act}" data-v="${v}">${BACK_SVG}<span>${esc(t)}</span></button>`;
+const head=(t,sub,bk='objs',bt)=>`${back(bt||(bk==='obj'?(obj(S.oid)||{}).addr||L3('Objekts','Объект','Property'):L3('Objekti','Объекты','Properties')),'go',bk)}<div><h1 class="u-h1">${esc(t)}</h1>${sub?`<p class="u-sub">${esc(sub)}</p>`:''}</div>`;
+const TILE_SVG='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5.58 18.58A9.33 9.33 0 1 1 23.08 18.58"/><path d="M14 13.67 18.67 9"/><circle cx="13.52" cy="13.52" r="1.52"/><path d="M10 22h8.17"/></svg>';
+const BADGE=(c,t)=>`<span class="u-badge ${c}">${t}</span>`;
+/* galva: ‹ Lietotnes (tikai ārpus portāla — portālā tā jau ir) · ikona · Skaitītāji · cilnes */
+function appHead(a,sub){const n=qPending();
+ const T=[['objs',L3('Objekti','Объекты','Properties')],['scan',L3('Skenēt','Скан','Scan')],['queue',L3('Rinda','Очередь','Queue')+(n?` <span class="n">· ${n}</span>`:'')],['sum',L3('Kopsavilkums','Итоги','Summary')]];
+ return `<div class="hd">${IN_FRAME?'':`<a class="u-back" href="https://vaitkevix.cloud/sh/">${BACK_SVG}${L3('Lietotnes','Приложения','Apps')}</a>`}
+ <div class="u-head"><span class="u-tile" data-app="skait">${TILE_SVG}</span><div class="grow"><h1>${L3('Skaitītāji','Счётчики','Meters')}</h1><p>${esc(sub)}${!REAL?' · <span class="u-badge warn">'+L3('Testa vide','Тест','Test mode')+'</span>':''}</p></div><button class="ibtn" data-act="menu" aria-label="${L3('Izvēlne','Меню','Menu')}">${ico('dots',22,'currentColor',2.4)}</button></div>
+ <nav class="u-tabs" role="tablist">${T.map(([v,l])=>v==='scan'?`<button role="tab" aria-selected="false" data-act="scan">${l}</button>`:`<button role="tab" aria-selected="${a===v}" data-act="go" data-v="${v}">${l}</button>`).join('')}</nav></div>`;}
+const COPY='<p class="u-copy">© VAITKEVIX</p>';
+const dueLbl=()=>L3('Līdz','До','By')+' 25.'+monthKey().slice(5)+'.';
 function digitsHTML(v,k){const d=KIND[k].d;const s=d?pad(Math.round(Math.abs(v)*10**d),5+d):pad(Math.round(Math.abs(v)),6);return `<div class="digits">${[...s].map((c,i)=>`<span class="${d&&i>=s.length-d?'r':''}">${c}</span>`).join('')}</div>`;}
-function mStatus(m){const r=DB.read[m.id];const q=DB.queue.find(x=>x.mid===m.id&&x.st!=='ok');
- if(DB.noacc[m.id])return`<span class="pill p-warn">${ico('key',13,'currentColor',2.5)}${L3('Nav piekļuves','Нет доступа','No access')}</span>`;
- if(r&&r.newSn)return`<span class="pill p-acc">${ico('swap',13,'currentColor',2.5)}${L3('Vadītājam','Руководителю','To manager')}</span>`;
- if(r&&r.note)return`<span class="pill p-err">${ico('alert',13,'currentColor',2.5)}${L3('Anomālija','Аномалия','Anomaly')}</span>`;
- if(q)return`<span class="pill p-s">${ico('clock',13,'currentColor',2.5)}${L3('Rindā','В очереди','Queued')}</span>`;
- if(r)return`<span class="pill p-ok">${ico('check',13,'currentColor',2.5)}${L3('Nolasīts','Снято','Read')}</span>`;
- return'';}
+/* skaitītāja statuss: [klase, teksts, prioritāte] */
+function mSt(m){const r=DB.read[m.id];const q=DB.queue.find(x=>x.mid===m.id&&x.st!=='ok');
+ if(r&&r.note&&!r.newSn)return['bad',L3('Anomālija','Аномалия','Anomaly'),6];
+ if(DB.noacc[m.id])return['warn',L3('Nav piekļuves','Нет доступа','No access'),5];
+ if(r&&r.newSn)return['info',L3('Vadītājam','Руководителю','To manager'),4];
+ if(q)return['info',L3('Rindā','В очереди','Queued'),3];
+ if(!r)return['',L3('Jānolasa','Снять','To read'),2];
+ return['ok',L3('Nolasīts','Снято','Read'),1];}
+function mStatus(m){const s=mSt(m);return BADGE(s[0],s[1]);}
+const WATER2=()=>L3('Aukstais + karstais ūdens','Холодная + горячая вода','Cold + hot water');
+function aptSub(ms){if(ms.length===1){const m=ms[0];return KIND[m.kind].n+' · '+(DB.noacc[m.id]?L3('nav piekļuves','нет доступа','no access'):LG()==='lv'?'1 skaitītājs':PLN(1,[],['счётчик','счётчика','счётчиков'],['meter','meters']));}
+ const ks=[...new Set(ms.map(m=>m.kind))];if(ks.length===2&&ks.includes('cold')&&ks.includes('hot'))return WATER2();
+ return ks.map(k=>KIND[k].s).join(' + ')+' · '+nSk(ms.length);}
 
 /* ---------- ekrāni ---------- */
+/* 20.1 Objekti */
 function vObjs(){
- const C=OBJECTS.map(cnt),tot=C.reduce((a,c)=>a+c.n,0),done=C.reduce((a,c)=>a+c.d,0),prob=C.reduce((a,c)=>a+c.p,0),all={length:tot},withM=C.filter(c=>c.n).length;
- const ini=(ME.name||'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'SH';
- return `<div class="scroll">
- <div class="row between"><div class="row g8"><span class="tile t30 mint">${ico('drop',15,'var(--okT)',2.2)}</span><b class="t14">SH · ${L3('Skaitītāji','Счётчики','Meters')}</b>${!REAL?'<span class="pill p-warn">'+L3('Testa vide','Тест','Test mode')+'</span>':''}</div>
- <button class="circ" style="background:var(--acc);color:var(--accT);font-weight:800;font-size:13px;width:38px;height:38px" data-act="menu" aria-label="${L3('Izvēlne','Меню','Menu')}">${REAL?esc(ini):'JB'}</button></div>
- <div><h1>${L3('Nolasīšana','Показания','Readings')}</h1><p class="sub">${monthLbl().replace(/^./,c=>c.toUpperCase())} · ${REAL?L3(withM+' objekti ar skaitītājiem','Объектов со счётчиками: '+withM,'Properties with meters: '+withM):L3(OBJECTS.length+' objekti tev piešķirti','Ваших объектов: '+OBJECTS.length,'Assigned to you: '+OBJECTS.length)}</p></div>
- ${S.err?`<div class="card errb" style="padding:14px"><b class="t14">${esc(S.err)}</b></div>`:''}
- ${REAL&&!BOOTED&&!OBJECTS.length&&!S.err?'<div class="card" style="align-items:center;padding:24px"><span class="spin dk"></span><span class="s13">'+L3('Ielādē objektus…','Загрузка объектов…','Loading properties…')+'</span></div>':''}
- ${REAL&&BOOTED&&!tot?`<div class="card warnb" style="padding:16px;gap:6px"><b class="t15">${L3('Skaitītāju vēl nav','Счётчиков пока нет','No meters yet')}</b><span class="s13" style="color:#5e4310">${ME.admin?L3('Importē sarakstu no Excel (izvēlne augšā) vai atver objektu un pievieno skaitītājus skenējot.','Импортируйте список из Excel (меню вверху) или откройте объект и добавьте счётчики сканированием.','Import the list from Excel (menu at the top) or open a property and add meters by scanning.'):L3('Administrators vēl nav ielādējis skaitītāju sarakstu. Vari atvērt objektu un pievienot skaitītāju skenējot.','Администратор ещё не загрузил список счётчиков. Можно открыть объект и добавить счётчик сканированием.','The administrator has not loaded the meter list yet. You can open a property and add a meter by scanning.')}</span>${ME.admin?'<button class="btn sm" data-act="imp" style="margin-top:6px">'+L3('Importēt no Excel','Импорт из Excel','Import from Excel')+'</button>':''}</div>`:''}
- <div class="card acc" style="border-radius:28px;padding:20px">
-  <div class="row between"><div class="col"><span class="lab" style="color:var(--accT)">${L3('Šomēnes nolasīti','Снято за месяц','Read this month')}</span><div class="row g6" style="align-items:baseline"><span class="big">${done}</span><span class="of">${L3('no','из','of')} ${all.length}</span></div></div><span class="pill p-w">${all.length?Math.round(done/all.length*100):0}%</span></div>
-  ${bar(all.length?done/all.length:0,'w')}
-  <div class="row g6 wrap">${prob?`<span class="pill p-err">${ico('alert',13,'currentColor',2.5)}${pr1(prob)}</span>`:''}<span class="pill p-w">${ico('clock',13,'currentColor',2.5)}${qPending()} ${L3('rindā','в очереди','queued')}</span><span class="pill p-w">${L3('Līdz','До','By')} 25.${monthKey().slice(5)}.</span></div>
- </div>
- <label class="search">${ico('search',18)}<input id="q" placeholder="${L3('Meklēt adresi vai dzīvokli','Адрес или квартира','Address or apartment')}" value="${esc(S.q)}" autocomplete="off"></label>
- <div id="olist" style="display:flex;flex-direction:column;gap:14px">${objList()}</div>
- </div>${tabs(0)}`;}
+ const C=OBJECTS.map(cnt),tot=C.reduce((a,c)=>a+c.n,0);
+ return `<div class="scroll">${appHead('objs',dueLbl())}
+ ${S.err?`<div class="u-note bad">${ico('alert',20)}<span>${esc(S.err)}</span></div>`:''}
+ ${REAL&&!BOOTED&&!OBJECTS.length&&!S.err?'<div class="u-note">'+'<span class="spin dk" style="width:20px;height:20px;border-width:2px"></span><span>'+L3('Ielādē objektus…','Загрузка объектов…','Loading properties…')+'</span></div>':''}
+ ${REAL&&BOOTED&&!tot?`<div class="u-card pad" style="display:flex;flex-direction:column;gap:8px"><b style="font:800 17px/1.3 Manrope">${L3('Skaitītāju vēl nav','Счётчиков пока нет','No meters yet')}</b><span class="u-sub" style="margin:0">${ME.admin?L3('Importē sarakstu no Excel (izvēlne augšā) vai atver objektu un pievieno skaitītājus skenējot.','Импортируйте список из Excel (меню вверху) или откройте объект и добавьте счётчики сканированием.','Import the list from Excel (menu at the top) or open a property and add meters by scanning.'):L3('Administrators vēl nav ielādējis skaitītāju sarakstu. Vari atvērt objektu un pievienot skaitītāju skenējot.','Администратор ещё не загрузил список счётчиков. Можно открыть объект и добавить счётчик сканированием.','The administrator has not loaded the meter list yet. You can open a property and add a meter by scanning.')}</span>${ME.admin?'<button class="u-btn line" data-act="imp" style="margin-top:6px">'+ico('download',22)+L3('Importēt no Excel','Импорт из Excel','Import from Excel')+'</button>':''}</div>`:''}
+ <label class="search">${ico('search',20)}<input id="q" type="search" placeholder="${L3('Adrese vai dzīvoklis','Адрес или квартира','Address or apartment')}" value="${esc(S.q)}" autocomplete="off" aria-label="${L3('Meklēt','Поиск','Search')}"></label>
+ <div id="olist">${objList()}</div>
+ ${COPY}</div>`;}
 function objList(){const q=S.q.trim().toLowerCase();let L=OBJECTS.filter(o=>!q||o.addr.toLowerCase().includes(q));
  if(REAL&&!OBJECTS.length)return'';
  let more=0;if(REAL){L=L.slice().sort((a,b)=>(cnt(b).n?1:0)-(cnt(a).n?1:0));if(!q){const w=L.filter(o=>cnt(o).n);const lim=w.length?w.length:30;more=L.length-lim;L=L.slice(0,lim);}else{more=Math.max(0,L.length-60);L=L.slice(0,60);}}
- if(!L.length)return`<p class="s13" style="text-align:center;padding:20px">${L3('Nekas neatrasts pēc','Ничего не найдено по','Nothing found for')} «${esc(S.q)}»</p>`;
- return L.map(o=>{const c=cnt(o),ms={length:c.n},d=c.d,pr=c.p,qn=qFor(o.id).length,full=c.n>0&&d===c.n,na=REAL&&!o.loaded?'':nDz(o.apts.length)+' · ';
-  return `<button class="card objc" data-act="obj" data-v="${o.id}"><div class="row"><span class="tile mint">${ico('building',20,'var(--okT)',2.2)}</span><div class="col grow"><b style="font-size:17px">${esc(o.addr)}</b><span class="s13">${c.n?na+nSk(c.n):L3('Nav skaitītāju','Нет счётчиков','No meters')}</span></div>${ico('chevR',20,'var(--i3)')}</div>
-  ${c.n?`<div class="row">${bar(d/ms.length).replace('<i ',`<i style="background:${full?'var(--okT)':'var(--ink)'};width:${Math.max(3,Math.round(d/ms.length*100))}%" data-x `)}<b class="t14" style="font-weight:800">${d} / ${ms.length}</b></div>`:''}
-  <div class="row g6 wrap">${!c.n?'':full?`<span class="pill p-ok">${ico('check',13,'currentColor',2.5)}${L3('Pabeigts','Готово','Done')}</span>`:d===0?'<span class="pill p-s">'+L3('Nav sākts','Не начато','Not started')+'</span>':''}${pr?`<span class="pill p-err">${ico('alert',13,'currentColor',2.5)}${pr1(pr)}</span>`:''}${qn?`<span class="pill p-s">${ico('clock',13,'currentColor',2.5)}${qn} ${L3('rindā','в очереди','queued')}</span>`:''}${o.apv?'<span class="pill p-acc">'+L3('Apvienots','Объединён','Combined')+'</span>':''}</div></button>`;}).join('')+(more>0?`<p class="s13" style="text-align:center;padding:8px">${L3('Vēl '+more+' objekti — meklē pēc adreses','Ещё объектов: '+more+' — ищите по адресу','More properties: '+more+' — search by address')}</p>`:'');}
+ if(!L.length)return`<p class="u-sub" style="text-align:center;padding:20px">${L3('Nekas neatrasts pēc','Ничего не найдено по','Nothing found for')} «${esc(S.q)}»</p>`;
+ return `<div class="u-card">${L.map(o=>{const c=cnt(o),full=c.n>0&&c.d===c.n;
+  const sub=!c.n?L3('Nav skaitītāju','Нет счётчиков','No meters'):nSk(c.n)+(full?L3(' · visi',' · все',' · all'):c.d?L3(` · ${c.d} nolasīti`,` · снято ${c.d}`,` · ${c.d} read`):'');
+  const bd=!c.n?'':full?BADGE('ok',L3('Nolasīti','Сняты','Read')):c.d?BADGE('warn',L3('Jānolasa','Снять','To read')):BADGE('',L3('Nav sākts','Не начато','Not started'));
+  return `<button class="u-row" data-act="obj" data-v="${o.id}"><span class="u-t"><b>${esc(o.addr)}</b><small>${sub}</small></span>${bd}</button>`;}).join('')}</div>`+(more>0?`<p class="u-sub" style="text-align:center;padding:8px">${L3('Vēl '+more+' objekti — meklē pēc adreses','Ещё объектов: '+more+' — ищите по адресу','More properties: '+more+' — search by address')}</p>`:'');}
 
+/* 20.2 Objekts: dzīvokļi kompaktā sarakstā, filtrs u-seg, viena poga «Skenēt nākamo» */
 function vObj(){
  const o=obj(S.oid);if(!o)return'';
- if(S.loading)return `<div class="scroll">${head(o.addr,L3('Ielādē…','Загрузка…','Loading…'))}<div class="card" style="align-items:center;padding:32px"><span class="spin dk"></span><span class="s13">${L3('Ielādē skaitītājus…','Загрузка счётчиков…','Loading meters…')}</span></div></div>`;
- const ms=meters(o),d=ms.filter(isDone).length,nx=nextMeter(o.id),pr=problems(o).length,qn=qFor(o.id).length;
- if(!ms.length)return `<div class="scroll">${head(o.addr,L3('Nav skaitītāju','Нет счётчиков','No meters'))}<div class="card" style="align-items:center;text-align:center;padding:28px;gap:8px">${ico('hash',28,'var(--i3)')}<b class="t15">${L3('Šim objektam vēl nav skaitītāju','У объекта пока нет счётчиков','This property has no meters yet')}</b><span class="s13">${L3('Pievieno pa vienam (vari uzreiz nofotografēt) vai administrators importē sarakstu no Excel.','Добавляйте по одному (можно сразу сфотографировать) или администратор импортирует список из Excel.','Add them one by one (you can take a photo right away) or the administrator imports a list from Excel.')}</span></div></div>
- <div class="cta"><div class="row g8"><button class="btn light grow" data-act="addnew">${ico('plus',18,'currentColor',2.2)}${L3('Ar roku','Вручную','Manually')}</button><button class="btn grow" data-act="freescan">${ico('camera',18,'#fff',2.2)}${L3('Skenēt','Сканировать','Scan')}</button></div></div>`;
- const F={all:[L3('Visi','Все','All'),()=>1],todo:[L3('Nenolasīti ','Не снято ','Not read ')+(ms.length-d),m=>!isDone(m)],water:[L3('Ūdens','Вода','Water'),m=>m.kind==='cold'||m.kind==='hot'],heat:[L3('Siltums','Тепло','Heat'),m=>m.kind==='heat'],el:[L3('Elektrība','Электричество','Electricity'),m=>m.kind==='el'],prob:[L3('Problēmas','Проблемы','Problems'),m=>problems(o).includes(m)]};
+ if(S.loading)return `<div class="scroll">${head(o.addr,L3('Ielādē…','Загрузка…','Loading…'))}<div class="u-note"><span class="spin dk" style="width:20px;height:20px;border-width:2px"></span><span>${L3('Ielādē skaitītājus…','Загрузка счётчиков…','Loading meters…')}</span></div></div>`;
+ const ms=meters(o),d=ms.filter(isDone).length,nx=nextMeter(o.id);
+ const mb=`<button class="ibtn" data-act="objmenu" aria-label="${L3('Vēl','Ещё','More')}">${ico('dots',22,'currentColor',2.4)}</button>`;
+ const top=`<div class="toprow">${back(L3('Objekti','Объекты','Properties'))}${mb}</div>`;
+ if(!ms.length)return `<div class="scroll">${top}<div><h1 class="u-h1">${esc(o.addr)}</h1><p class="u-sub">${L3('Nav skaitītāju','Нет счётчиков','No meters')}</p></div><div class="u-card pad" style="display:flex;flex-direction:column;gap:6px"><b style="font:800 17px/1.3 Manrope">${L3('Šim objektam vēl nav skaitītāju','У объекта пока нет счётчиков','This property has no meters yet')}</b><span class="u-sub" style="margin:0">${L3('Pievieno pa vienam (vari uzreiz nofotografēt) vai administrators importē sarakstu no Excel.','Добавляйте по одному (можно сразу сфотографировать) или администратор импортирует список из Excel.','Add them one by one (you can take a photo right away) or the administrator imports a list from Excel.')}</span></div></div>
+ <div class="cta"><div class="u-btns"><button class="u-btn line" data-act="addnew">${ico('plus',22)}${L3('Ar roku','Вручную','Manually')}</button><button class="u-btn" data-act="freescan">${ico('camera',22)}${L3('Skenēt','Сканировать','Scan')}</button></div></div>`;
+ const has=k=>ms.some(m=>k==='water'?m.kind==='cold'||m.kind==='hot':m.kind===k);
+ const F={all:[L3('Visi','Все','All'),()=>1],todo:[L3('Nenolasīti','Не снято','Not read')+' · '+(ms.length-d),m=>!isDone(m)],water:[L3('Ūdens','Вода','Water'),m=>m.kind==='cold'||m.kind==='hot'],heat:[L3('Siltums','Тепло','Heat'),m=>m.kind==='heat'],el:[L3('Elektrība','Электричество','Electricity'),m=>m.kind==='el'],prob:[L3('Problēmas','Проблемы','Problems'),m=>problems(o).includes(m)]};
+ if(!F[S.filter])S.filter='all';
+ const segs=['todo','water',has('heat')||!has('el')?'heat':'el'];
  const flt=F[S.filter][1];
  const apts=o.apts.map(a=>({a,ms:a.meters.filter(flt)})).filter(x=>x.ms.length);
- return `<div class="scroll">
- <div class="row">${head(o.addr,`${nDz(o.apts.length)} · ${nSk(ms.length)}`).replace(/^<div class="row">|<\/div>$/g,'')}<button class="circ" data-act="addnew" aria-label="${L3('Pievienot skaitītāju','Добавить счётчик','Add meter')}">${ico('plus',20)}</button></div>
- <div class="card mint" style="border-radius:28px;padding:20px">
-  <div class="row between"><div class="col"><span class="lab" style="color:var(--okT)">${L3('Nolasīti','Снято','Read')}</span><div class="row g6" style="align-items:baseline"><span class="big">${d}</span><span class="of">${L3('no','из','of')} ${ms.length}</span></div></div><span class="pill p-w">${Math.round(d/ms.length*100)}%</span></div>
-  ${bar(d/ms.length,'w')}
-  <div class="row g6 wrap">${pr?`<span class="pill p-err">${ico('alert',13,'currentColor',2.5)}${pr1(pr)}</span>`:''}<span class="pill p-w">${ico('clock',13,'currentColor',2.5)}${qn} ${L3('rindā','в очереди','queued')}</span><span class="pill p-w">${ms.length-d} ${L3('atlicis','осталось','left')}</span></div>
- </div>
- <div class="chips" role="tablist">${Object.entries(F).map(([k,[l]])=>`<button class="chip ${S.filter===k?'on':''}" data-act="filter" data-v="${k}">${l}</button>`).join('')}</div>
- ${apts.length?apts.map(({a,ms})=>{const ad=a.meters.filter(isDone).length;return `<div class="col" style="gap:8px"><div class="row between"><b class="t15" style="font-weight:800">${L3('Dzīvoklis','Квартира','Apartment')} ${esc(a.n)}</b><span class="s13">${ad} ${L3('no','из','of')} ${a.meters.length}</span></div>
-  <div class="card list">${ms.map(m=>{const r=DB.read[m.id];const st=mStatus(m);const next=nx&&nx.id===m.id;
-   return `<button class="mrow ${next?'next':''}" data-act="meter" data-v="${m.id}">${tile(m.kind)}<div class="col grow"><b class="t15 ell">${KIND[m.kind].n}${m.place?' · '+esc(m.place):''}</b><span class="m12 ell">${esc(m.sn)} · ${r?fmt(r.val,m.kind):fmt(m.prev,m.kind)} ${KIND[m.kind].u}</span></div>${st||(next?'<span class="pill p-ink">'+L3('Nākamais','Следующий','Next')+'</span>':'<span class="pill p-s">'+L3('Jānolasa','Снять','To read')+'</span>')}</button>`;}).join('')}</div></div>`;}).join(''):'<p class="s13" style="text-align:center;padding:24px">'+L3('Šajā filtrā nekā nav','В этом фильтре пусто','Nothing in this filter')+'</p>'}
- </div>
- <div class="cta">${nx?`<button class="btn" data-act="scan">${ico('camera',18,'#fff',2.2)}${L3('Skenēt nākamo','Скан. следующий','Scan next')} · ${DZ()} ${esc(nx.apt)}</button>`:`<button class="btn" data-act="go" data-v="sum">${ico('chart',18,'#fff',2.2)}${L3('Viss nolasīts — kopsavilkums','Всё снято — итоги','All read — summary')}</button>`}</div>`;}
+ return `<div class="scroll">${top}
+ <div><h1 class="u-h1">${esc(o.addr)}</h1><p class="u-sub">${L3(`${d} no ${ms.length} nolasīti`,`Снято ${d} из ${ms.length}`,`${d} of ${ms.length} read`)}</p></div>
+ <div class="u-seg" role="group" aria-label="${L3('Filtrs','Фильтр','Filter')}">${segs.map(k=>`<button aria-pressed="${S.filter===k}" data-act="filter" data-v="${k}">${F[k][0]}</button>`).join('')}</div>
+ ${S.filter==='all'||segs.includes(S.filter)?'':`<div class="u-note">${ico('list',20)}<span>${F[S.filter][0]}</span></div>`}
+ ${apts.length?`<div class="u-card">${apts.map(({a,ms})=>{const st=ms.map(mSt).sort((x,y)=>y[2]-x[2])[0];
+  return `<button class="u-row" data-act="apt" data-v="${esc(a.n)}"><span class="u-t"><b>${L3('Dzīvoklis','Квартира','Apartment')} ${esc(a.n)}</b><small>${esc(aptSub(ms))}</small></span>${BADGE(st[0],st[1])}</button>`;}).join('')}</div>`
+ :`<div class="u-note ok">${ico('check',20)}<span>${S.filter==='todo'?L3('Viss nolasīts','Всё снято','Everything read'):L3('Šajā filtrā nekā nav','В этом фильтре пусто','Nothing in this filter')}</span></div>`}
+ ${COPY}</div>
+ <div class="cta">${nx?`<button class="u-btn" data-act="scan">${ico('camera',22)}${L3('Skenēt nākamo','Сканировать следующий','Scan next')}</button>`:`<button class="u-btn green" data-act="go" data-v="sum">${ico('check',22)}${L3('Viss nolasīts — kopsavilkums','Всё снято — итоги','All read — summary')}</button>`}</div>`;}
 
 let stream=null,camTimers=[];
 async function torchOn(t,on){if(!t)return false;let ok=false;
@@ -341,33 +374,36 @@ async function toggleTorch(btn){const want=!S.cam.torch;let t=stream?.getVideoTr
  const b=btn||document.querySelector('[data-act=torch]');if(b)b.classList.toggle('on',!!S.cam.torch);
  if(want&&!ok)toast(/iPhone|iPad/.test(navigator.userAgent)?L3('Lukturis nav pieejams — vajag iOS 17.4 vai jaunāku; vai ieslēdz lukturi Vadības centrā','Фонарик недоступен — нужен iOS 17.4 или новее; или включите фонарик в Пункте управления','Flashlight not available — needs iOS 17.4 or newer; or turn it on in Control Center'):L3('Lukturis šai kamerai nav pieejams','У этой камеры нет фонарика','This camera has no flashlight'));}
 function stopCam(){camTimers.forEach(clearTimeout);camTimers=[];if(S.cam)S.cam.torch=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+/* 20.3 Kamera: ‹ adrese · lukturis · ⋯ ; kamera rāmī; paziņojums; Izlaist + Bilde */
 function vCam(){
  const m=METERS[S.cam.mid]||{oid:S.cam.oid,kind:'cold',apt:'?',sn:'',prev:null,avg:null,free:1};const o=obj(m.oid),ms=meters(o),d=ms.filter(isDone).length;
  const AI=S.cam.demo==='ai',pv=m.prev??100,av=m.avg||1,expect=S.cam.demo==='anom'?pv-av*1.7:pv+av;
- return `<div class="cam ${S.cam.found?'found':''}" id="cam">
-  <div class="sim"></div>${AI?'<p class="nocam" id="nocam" hidden>'+L3('Kamera nav pieejama — izvēlies bildi ar pogu «Bilde»','Камера недоступна — выберите фото кнопкой «Фото»','Camera not available — pick a photo with the «Photo» button')+'</p>':`<div class="pipe"></div>
+ const hint0=AI?`<span class="ht">${ico('camera',26)}${L3('Turi skaitītāju rāmī — uzņems pats','Держите счётчик в рамке — снимет само','Hold the meter in the frame — it shoots by itself')}</span>`:S.cam.found?`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}${L3('Atpazīts — turiet stabili','Распознан — держите ровно','Recognised — hold steady')}</span>`:`<span class="pill" style="background:#2a312e;color:#fff">${L3('Meklē skaitītāju…','Ищет счётчик…','Looking for meter…')}</span>`;
+ return `<div class="camv">
+ <div class="chead">${back(o.addr.split(',')[0],'closecam','')}<button class="cbtn ${S.cam.torch?'on':''}" data-act="torch" aria-label="${L3('Lukturis','Фонарик','Flashlight')}">${ico('zap',22)}</button><button class="cbtn" data-act="cammenu" aria-label="${L3('Vēl','Ещё','More')}">${ico('dots',22,'currentColor',2.4)}</button></div>
+ <div class="ctitle">${m.free?L3('Jebkurš skaitītājs','Любой счётчик','Any meter'):`<b>${DZC()} ${esc(m.apt)}</b> · ${KIND[m.kind].n}`} · ${d} / ${ms.length}</div>
+ <div class="cam ${S.cam.found?'found':''} ${AI?'idle':''}" id="cam">
+  <div class="sim ${AI?'':'dk'}"></div>${AI?'<p class="nocam" id="nocam" hidden>'+L3('Kamera nav pieejama — izvēlies bildi izvēlnē «⋯»','Камера недоступна — выберите фото в меню «⋯»','Camera not available — pick a photo in the «⋯» menu')+'</p>':`<div class="pipe"></div>
   <div class="meter" aria-hidden="true"><div class="face"><b style="font:700 13px var(--mono)">${NR()} ${esc(S.cam.demo==='mis'?mangle(m.sn):m.sn)}</b>${digitsHTML(expect,m.kind)}<b style="font-size:13px">${KIND[m.kind].u}</b><div class="dial"></div><span style="font:500 10px var(--mono);color:#575d58">Q3 2,5 · DN15 · 2021</span></div></div>`}
   <video id="vid" playsinline muted autoplay style="display:none"></video>
   <svg class="corners" viewBox="0 0 320 320" fill="none" aria-hidden="true"><path d="M2 44V16A14 14 0 0 1 16 2h28M276 2h28a14 14 0 0 1 14 14v28M318 276v28a14 14 0 0 1-14 14h-28M44 318H16A14 14 0 0 1 2 304v-28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
   <div class="det sn" style="left:calc(50% - 82px);top:calc(50% - 99px);width:164px;height:28px"></div>
   <div class="det" style="left:calc(50% - 108px);top:calc(50% - 72px);width:216px;height:46px"></div>
-  <div class="ctop"><button class="circ" data-act="closecam" aria-label="${L3('Aizvērt','Закрыть','Close')}">${ico('x',20)}</button><div class="ctitle"><b>${esc(o.addr.split(',')[0])}${m.free?'':' · '+DZ()+' '+esc(m.apt)}</b><span>${m.free?L3('Jebkurš skaitītājs','Любой счётчик','Any meter'):KIND[m.kind].n+' · '+d+' / '+ms.length}</span></div><button class="circ" data-act="torch" aria-label="${L3('Lukturis','Фонарик','Flashlight')}">${ico('zap',20)}</button></div>
-  <div class="cmid"><div class="seg sm" aria-label="${L3('Režīms','Режим','Mode')}" ${REAL?'style="display:none"':''}><button class="${AI?'on':''}" data-act="demo" data-v="ai">AI</button><button class="${S.cam.demo==='match'?'on':''}" data-act="demo" data-v="match">${L3('Sakrīt','Совпадает','Match')}</button><button class="${S.cam.demo==='mis'?'on':''}" data-act="demo" data-v="mis">${L3('Nesakrīt','Не совпадает','Mismatch')}</button><button class="${S.cam.demo==='anom'?'on':''}" data-act="demo" data-v="anom">${L3('Anomālija','Аномалия','Anomaly')}</button></div><span class="s12" style="color:#b4bdb8">${AI?L3('AI nolasa sērijas nr. un rādījumu no bildes','ИИ читает серийный № и показание с фото','AI reads the serial no. and reading from the photo'):L3('Demo: atpazīšana simulēta','Демо: распознавание имитируется','Demo: recognition is simulated')}</span></div>
-  <div class="hint" id="hint">${AI?`<span class="pill" style="background:#2a312e;color:#fff">${L3('Turi skaitītāju rāmī — uzņems pats','Держите счётчик в рамке — снимет само','Hold the meter in the frame — it shoots by itself')}</span>`:S.cam.found?`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}${L3('Atpazīts — turiet stabili','Распознан — держите ровно','Recognised — hold steady')}</span>`:`<span class="pill" style="background:#2a312e;color:#fff">${L3('Meklē skaitītāju…','Ищет счётчик…','Looking for meter…')}</span>`}</div>
-  <div class="modes" ${AI?'hidden':''}><div class="seg"><button class="${S.cam.auto?'on':''}" data-act="auto" data-v="1">${L3('Automātiski','Автоматически','Auto')}</button><button class="${S.cam.auto?'':'on'}" data-act="auto" data-v="0">${L3('Ar pogu','Кнопкой','By button')}</button></div></div>
-  <div class="cbot"><button class="side" data-act="manual"><span class="circ">${ico('pen',20)}</span>${L3('Ar roku','Вручную','Manually')}</button><button class="shutter" data-act="shoot" aria-label="${L3('Uzņemt','Снять','Shoot')}"></button>${AI?`<label class="side" style="cursor:pointer"><span class="circ">${ico('image',20)}</span>${L3('Bilde','Фото','Photo')}<input type="file" accept="image/*" id="gal" hidden></label>`:`<button class="side" data-act="skip"><span class="circ">${ico('chevR',20)}</span>${L3('Izlaist','Пропустить','Skip')}</button>`}</div>
-  ${AI?'<canvas class="ocrc" id="ocr"></canvas><div class="ocrst" id="ocrst"></div>':''}
+  ${AI?'<canvas class="ocrc" id="ocr"></canvas>':''}
+  <div class="hint" id="hint" aria-live="polite">${hint0}</div>
   <div class="busy" id="busy" hidden><span class="spin"></span>${L3('Nolasa…','Читает…','Reading…')}</div>
+ </div>
+ <div id="ocrst" aria-live="polite">${AI?'':`<div class="u-note ok">${ico('check',20)}<span>${L3('Demo: atpazīšana simulēta','Демо: распознавание имитируется','Demo: recognition is simulated')}</span></div>`}</div>
+ <div class="cbot"><button class="u-btn line" data-act="skip">${ico('chevR',22)}${L3('Izlaist','Пропустить','Skip')}</button><button class="u-btn green" data-act="shoot">${ico('camera',22)}${L3('Bilde','Фото','Photo')}</button></div>
  </div>`;}
 function startCam(){
  const v=$('#vid');
- const go=()=>{if(S.cam.demo==='ai'){if(stream){liveLoop();autoTorch();}return;}camTimers.push(setTimeout(()=>{S.cam.found=true;const c=$('#cam');if(c){c.classList.add('found');$('#hint').innerHTML=`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}${L3('Atpazīts — turiet stabili','Распознан — держите ровно','Recognised — hold steady')}</span>`;}
+ const go=()=>{if(S.cam.demo==='ai'){if(stream){liveLoop();autoTorch();}return;}camTimers.push(setTimeout(()=>{S.cam.found=true;const c=$('#cam');if(c){c.classList.add('found');liveStatus(livePill(L3('Atrasts: ','Найден: ','Found: ')+(METERS[S.cam.mid]?DZ()+' '+esc(METERS[S.cam.mid].apt)+' · '+KIND[METERS[S.cam.mid].kind].n.toLowerCase()+' · ':'')+(S.cam.demo==='mis'?L3('sērija nesakrīt','серия не совпадает','serial mismatch'):L3('sērija sakrīt','серия совпадает','serial matches')),S.cam.demo==='mis'?'#f0b44c':'#7fd1ae'));$('#hint').innerHTML=`<span class="pill" style="background:#7fd1ae;color:#0d1210">${ico('check',15,'currentColor',2.5)}${L3('Atpazīts — turiet stabili','Распознан — держите ровно','Recognised — hold steady')}</span>`;}
   if(S.cam.auto)camTimers.push(setTimeout(()=>shoot(),900));},1300));};
- if(stream){v.srcObject=stream;v.style.display='block';go();return;}
+ if(stream){v.srcObject=stream;v.style.display='block';$('#cam')?.classList.remove('idle');go();return;}
  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!S.cam.noCam){
-  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160},advanced:[{focusMode:'continuous'}]},audio:false}).then(s=>{if(S.view!=='cam'){s.getTracks().forEach(t=>t.stop());return;}stream=s;const vv=$('#vid');if(vv){vv.srcObject=s;vv.style.display='block';}go();}).catch(()=>{S.cam.noCam=true;const n=$('#nocam');if(n)n.hidden=false;go();});
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160},advanced:[{focusMode:'continuous'}]},audio:false}).then(s=>{if(S.view!=='cam'){s.getTracks().forEach(t=>t.stop());return;}stream=s;const vv=$('#vid');if(vv){vv.srcObject=s;vv.style.display='block';$('#cam')?.classList.remove('idle');}go();}).catch(()=>{S.cam.noCam=true;const n=$('#nocam');if(n)n.hidden=false;go();});
  }else{const n=$('#nocam');if(n)n.hidden=false;go();}
- $('#gal')?.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>shrink(r.result,1600,.85).then(shootAI);r.readAsDataURL(f);});
 }
 function grabThumb(){const v=$('#vid');if(!stream||!v||!v.videoWidth)return null;const c=document.createElement('canvas');const w=320,h=Math.round(v.videoHeight/v.videoWidth*w);c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);return c.toDataURL('image/jpeg',.6);}
 // demo: viens cipars nolasīts kļūdaini — tā, lai šāda nr. datubāzē nav
@@ -386,8 +422,10 @@ function grabCrop(max,q){const g=cropGeo(max);return g?g.c.toDataURL('image/jpeg
 /* ---------- tiešā skenēšana: kadrs ik ~1,5 s → Haiku (Worker live) → kontūras ap nr. un rādījumu → pieņem pats ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let liveOn=false,liveHold={id:'',until:0};
-function liveStatus(h,act){const e=$('#ocrst');if(!e)return;if(!act){e.innerHTML=h;return;}const[a,v]=act.split(':');e.innerHTML=`<button class="pill" data-act="${a}" data-v="${v||''}" style="background:#2a312e;color:#fff;white-space:normal;max-width:330px;text-align:center">${h}</button>`;}
-const livePill=(t,bg='#2a312e',fg='#fff')=>`<span class="pill" style="background:${bg};color:${fg}">${t}</span>`;
+/* statuss zem kameras rāmja (Figma 20.3: zaļš «Atrasts: …»); ar act — pieskarams */
+function liveStatus(h,act){const e=$('#ocrst');if(!e)return;if(!/^<div class="u-note/.test(h))h=`<div class="u-note">${ico('camera',20)}<span>${h}</span></div>`;
+ if(!act){e.innerHTML=h;return;}const[a,v]=act.split(':');e.innerHTML=h.replace(/^<div class="u-note([^"]*)"/,`<button type="button" class="u-note$1" data-act="${a}" data-v="${v||''}"`).replace(/<\/div>$/,'</button>');}
+const livePill=(t,bg='#2a312e')=>{const c=bg==='#7fd1ae'?'ok':bg==='#f0b44c'?'warn':'';return `<div class="u-note ${c}">${ico(c==='ok'?'check':c==='warn'?'alert':'camera',20)}<span>${t}</span></div>`;};
 function liveMeters(){const o=obj((METERS[S.cam.mid]||{}).oid||S.cam.oid||S.oid);return o?meters(o):[];}
 // vienam kadram tic, ja ir iepriekšējais rādījums un patēriņš ir ticams (nav negatīvs, ≤3× vidējā vai ≤ griestiem mēnesī)
 const LIVE_CAP={cold:20,hot:15,heat:3,el:1500};
@@ -398,9 +436,9 @@ let ZXP=null,lastBc=0;const fastPend=new Set(),reviewQ=[];
 function zxLoad(){if(ZXP)return ZXP;ZXP=new Promise((ok,no)=>{if(window.ZXingWASM)return ok(window.ZXingWASM);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/iife/reader/index.js';sc.onload=()=>window.ZXingWASM?ok(window.ZXingWASM):no(new Error('zxing'));sc.onerror=()=>{ZXP=null;no(new Error('zxing'));};document.head.appendChild(sc);});return ZXP;}
 const BCOPT={formats:['Code128','ITF','Code39','Code93','EAN13','DataMatrix'],tryHarder:true,tryRotate:true,tryDownscale:true,minLineCount:1,maxNumberOfSymbols:2};
 function fastBadge(){const h=$('#hint');if(!h||S.view!=='cam')return;const n=fastPend.size,r=reviewQ.length;
- h.innerHTML=n||r?`${n?`<span class="pill" style="background:#2a312e;color:#fff"><span class="spin" style="width:13px;height:13px;border-width:2px"></span>${L3('Fonā nolasa','В фоне','In background')}: ${n}</span>`:''}${r?` <button class="pill" data-act="review" style="background:#f0b44c;color:#2a1c00">${L3('Pārbaudīt','Проверить','Check')}: ${r}</button>`:''}`:`<span class="pill" style="background:#2a312e;color:#fff">${L3('Turi svītrkodu un ciparus rāmī','Держите штрихкод и цифры в рамке','Keep the barcode and digits in the frame')}</span>`;}
-function camTitle(){const ct=P.querySelector('.ctitle'),m=METERS[S.cam.mid],o=obj((m||{}).oid||S.cam.oid||S.oid);if(!ct||!o)return;const ms=meters(o),d=ms.filter(isDone).length;
- ct.innerHTML=`<b>${esc(o.addr.split(',')[0])}${m?' · '+DZ()+' '+esc(m.apt):''}</b><span>${m?KIND[m.kind].n+' · ':''}${d} / ${ms.length}</span>`;}
+ h.innerHTML=n||r?`${n?`<span class="pill" style="background:#2a312e;color:#fff"><span class="spin" style="width:13px;height:13px;border-width:2px"></span>${L3('Fonā nolasa','В фоне','In background')}: ${n}</span>`:''}${r?` <button class="pill" data-act="review" style="background:#f0b44c;color:#2a1c00">${L3('Pārbaudīt','Проверить','Check')}: ${r}</button>`:''}`:`<span class="ht">${ico('camera',26)}${L3('Turi svītrkodu un ciparus rāmī','Держите штрихкод и цифры в рамке','Keep the barcode and digits in the frame')}</span>`;}
+function camTitle(x){const ct=P.querySelector('.ctitle'),m=METERS[S.cam.mid],o=obj((m||{}).oid||S.cam.oid||S.oid);if(!ct||!o)return;const ms=meters(o),d=ms.filter(isDone).length;
+ ct.innerHTML=`${m?`<b>${DZC()} ${esc(m.apt)}</b> · ${KIND[m.kind].n} · `:''}${d} / ${ms.length}${x?' · '+x:''}`;}
 const nextFree=oid=>meters(obj(oid)).find(m=>!isDone(m)&&!DB.noacc[m.id]&&!fastPend.has(nd(m.sn)))||null;
 function drawBc(g,r){const cv=$('#ocr');if(!cv||!r||!r.position)return;const dpr=window.devicePixelRatio||1;
  if(cv.width!==Math.round(cv.clientWidth*dpr)){cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);}
@@ -524,7 +562,7 @@ function liveSave(m,val,g,j){
  P.insertAdjacentHTML('beforeend','<div class="flash"></div>');setTimeout(()=>P.querySelector('.flash')?.remove(),400);
  const o=obj(m.oid),ms=meters(o),d=ms.filter(isDone).length,nx=nextMeter(m.oid);
  S.cam.mid=nx?nx.id:null;
- const ct=P.querySelector('.ctitle');if(ct)ct.innerHTML=`<b>${esc(o.addr.split(',')[0])}${nx?' · '+DZ()+' '+esc(nx.apt):''}</b><span>${nx?KIND[nx.kind].n+' · ':''}${d} / ${ms.length}</span>`;
+ camTitle();
  liveStatus(livePill(`${L3('Saglabāts','Сохранено','Saved')}: ${DZ()} ${esc(m.apt)} · ${KIND[m.kind].s} ${fmt(val,m.kind)} ${KIND[m.kind].u}`,'#7fd1ae','#0d1210'));
  if(!nx)toast(L3('Objektā viss nolasīts','В объекте всё снято','Everything read here'));}
 function liveAccept(m,j){
@@ -588,7 +626,7 @@ function aiResult(j,thumb){
  else{S.draft={...base,mid:null,kindGuess:j.kind};go('mis');}
 }
 function shoot(){
- if(S.view!=='cam')return;
+ if(S.view!=='cam'||S.sheet)return;
  if(S.cam.demo==='ai'){const bc=S.cam.bc;if(bc&&Date.now()-bc.ts<2500)return fastShoot(bc.sn);return shootAI();}
  const m=METERS[S.cam.mid];P.insertAdjacentHTML('beforeend','<div class="flash"></div>');
  const thumb=grabThumb();const sc=S.cam.demo;
@@ -599,41 +637,44 @@ function shoot(){
  setTimeout(()=>go(sc==='mis'?'mis':'check'),180);
 }
 
-function stats(m,val){const c=val==null||m.prev==null?null:(m.kind==='el'?Math.round(val-m.prev):r3(val-m.prev));const an=val==null?null:anomaly(m,val);
- return `<div class="stat"><span class="l">${L3('Iepriekšējais','Предыдущее','Previous')}</span><b>${fmt(m.prev,m.kind)}</b><span class="u">${m.prev==null?L3('jauns skaitītājs','новый счётчик','new meter'):m.prevDate}</span></div>
- <div class="stat" style="${c==null?'':an?'background:var(--err);color:var(--errT)':'background:var(--mint);color:var(--okT)'}"><span class="l">${L3('Patēriņš','Расход','Usage')}</span><b>${c==null?'—':fmtS(c,m.kind)}</b><span class="u">${KIND[m.kind].u}${an&&an.t==='neg'?L3(' · negatīvs',' · отриц.',' · negative'):L3(' · 30 dienās',' · 30 дней',' · 30 days')}</span></div>
- <div class="stat"><span class="l">${L3('Vidēji mēnesī','Среднее','Monthly avg.')}</span><b>${fmt(m.avg,m.kind)}</b><span class="u">${KIND[m.kind].u} · 12 ${L3('mēn.','мес.','mo.')}</span></div>`;}
+/* rādījuma kartītes rinda: drošums · iepriekš · patēriņš */
+function stats(m,val,D){const c=val==null||m.prev==null?null:(m.kind==='el'?Math.round(val-m.prev):r3(val-m.prev));
+ const P=[];if(D&&!D.manual&&D.conf!=null)P.push(L3('Drošums','Точность','Confidence')+' '+D.conf+' %');
+ P.push(m.prev==null?L3('jauns skaitītājs','новый счётчик','new meter'):L3('iepriekš ','ранее ','previous ')+fmt(m.prev,m.kind)+(m.prevDate?' ('+m.prevDate+')':''));
+ if(c!=null)P.push(L3('patēriņš ','расход ','usage ')+fmtS(c,m.kind));
+ if(m.avg)P.push(L3('vidēji ','в среднем ','avg. ')+fmt(m.avg,m.kind));
+ return P.join(' · ').replace(/^./,x=>x.toUpperCase());}
 function anomaly(m,val){if(m.prev==null)return null;const c=val-m.prev;
  if(c<0)return{t:'neg',hl:'Negatīvs patēriņš',h:L3('Negatīvs patēriņš','Отрицательный расход','Negative usage'),p:L3('Jaunais rādījums ir mazāks par iepriekšējo. Pārbaudi ciparus vai atzīmē, ka skaitītājs nomainīts.','Новое показание меньше предыдущего. Проверьте цифры или отметьте, что счётчик заменён.','The new reading is lower than the previous one. Check the digits or mark that the meter was replaced.')};
  if(m.avg&&c>3*m.avg)return{t:'big',hl:'Pārāk liels patēriņš',h:L3('Pārāk liels patēriņš','Слишком большой расход','Usage too high'),p:L3(`Patēriņš ${fmt(c,m.kind)} ${KIND[m.kind].u} — vairāk nekā 3× virs vidējā (${fmt(m.avg,m.kind)}). Pārbaudi ciparus.`,`Расход ${fmt(c,m.kind)} ${KIND[m.kind].u} — более чем в 3 раза выше среднего (${fmt(m.avg,m.kind)}). Проверьте цифры.`,`Usage ${fmt(c,m.kind)} ${KIND[m.kind].u} — more than 3× the average (${fmt(m.avg,m.kind)}). Check the digits.`)};
  return null;}
-function anomHTML(an){return an?`<div class="card errb" style="padding:16px;gap:6px"><div class="row" style="align-items:flex-start">${ico('alert',24,'var(--errT)',2.2)}<div class="col grow" style="gap:4px"><b style="font-size:16px;font-weight:800">${an.h}</b><span style="font-size:14px;font-weight:500;color:#6e241d">${an.p}</span></div></div></div>`:'';}
+function anomHTML(an){return an?`<div class="u-note bad">${ico('alert',20)}<span><b>${an.h}.</b> ${an.p}</span></div>`:'';}
+const okLbl=an=>an?ico('alert',22)+L3('Saglabāt ar piezīmi','Сохранить с заметкой','Save with note'):ico('check',22)+L3('Apstiprināt un nākamais','Подтвердить и дальше','Confirm and next');
 
+/* 20.4 Pārbaude */
 function vCheck(){
- const D=S.draft,m=METERS[D.mid],an=D.val==null?null:anomaly(m,D.val),nx=nextMeter(m.oid,m.id),matched=nd(D.sn)===nd(m.sn)&&!!nd(m.sn)&&!D.manual;
+ const D=S.draft,m=METERS[D.mid],an=D.val==null?null:anomaly(m,D.val),matched=nd(D.sn)===nd(m.sn)&&!!nd(m.sn)&&!D.manual,u=KIND[m.kind].u;
+ const sub=KIND[m.kind].n+(m.place?' · '+m.place:'')+' · '+L3('sērija ','серия ','serial ')+m.sn+(D.manual?'':matched?L3(' · sakrīt',' · совпадает',' · matches'):L3(' · piesaistīts ar roku',' · привязан вручную',' · linked manually'));
  return `<div class="scroll">
- ${head(L3('Pārbaudīt rādījumu','Проверка показания','Check reading'),obj(m.oid).addr,'obj')}
- ${D.manual?'':`<div class="photo">${D.thumb?`<img src="${D.thumb}" alt="${L3('Uzņemtā bilde','Снятое фото','Captured photo')}">`:''}${D.val!=null?`<div class="box">${digitsHTML(D.val,m.kind)}</div>`:''}<div class="row g8"><span class="m12" style="color:#b4bdb8">${NR()} ${esc(D.sn)}</span><span class="pill" style="background:#7fd1ae;color:#0d1210">${L3('Drošums','Точность','Confidence')} ${D.conf}%</span></div></div>`}
- <div class="card mint" style="padding:16px"><div class="row"><span class="circ" style="background:var(--okT);color:#fff;width:40px;height:40px">${ico('check',20)}</span><div class="col grow"><b style="font-size:16px;font-weight:800">${D.manual?L3('Ievade ar roku','Ручной ввод','Manual entry'):matched?L3('Skaitītājs atrasts','Счётчик найден','Meter found'):L3('Piesaistīts ar roku','Привязан вручную','Linked manually')}</b><span style="font-size:14px;font-weight:600;color:var(--i2)">${DZC()} ${esc(m.apt)} · ${KIND[m.kind].n}${m.place?' · '+esc(m.place):''}</span></div></div>
-  <div class="row g6"><span class="pill p-w" style="color:var(--okT)">${ico('hash',13,'currentColor',2.5)}${matched?L3('Sērijas nr. sakrīt ar datubāzi','Серийный № совпадает с базой','Serial no. matches the database'):m.sn}</span>${D.newSn?`<span class="pill p-acc">${L3('Jauns','Новый','New')}: ${esc(D.newSn)}</span>`:''}</div></div>
- ${D.ai&&(D.ai.note||D.val==null)?`<div class="card warnb" style="padding:12px 14px;gap:2px"><b class="t14">AI: ${D.ai.reading?esc(D.ai.reading):L3('rādījums nav salasāms','показание не читается','reading unreadable')}</b>${D.ai.note?`<span class="s13" style="color:#5e4310">${esc(D.ai.note)}</span>`:''}${D.val==null?'<span class="s13" style="color:#5e4310">'+L3('Ievadi rādījumu ar roku','Введите показание вручную','Enter the reading manually')+'</span>':''}</div>`:''}
- <div class="card" id="rc" style="${an?'box-shadow:inset 0 0 0 1.5px var(--errT)':''}">
-  <label class="col" for="val"><span class="lab" style="color:var(--i3)">${L3('Rādījums','Показание','Reading')}, ${KIND[m.kind].u}</span><input id="val" class="readinp" inputmode="decimal" autocomplete="off" value="${D.val==null?'':fmt(D.val,m.kind).replace(/\s/g,' ')}" placeholder="${m.prev==null?L3('Rādījums','Показание','Reading'):fmt(m.prev,m.kind)}"></label>
-  <div class="row g8" id="st" style="align-items:stretch">${stats(m,D.val)}</div>
- </div>
+ ${D.manual?back(obj(m.oid).addr,'go','obj'):back(L3('Kamera','Камера','Camera'),'retake','')}
+ <div><h1 class="u-h1">${L3('Dzīvoklis','Квартира','Apartment')} ${esc(m.apt)}</h1><p class="u-sub">${esc(sub)}</p></div>
+ ${D.newSn?`<div class="u-note">${ico('swap',20)}<span>${L3('Nomainīts · jaunais nr. ','Заменён · новый № ','Replaced · new no. ')}${esc(D.newSn)} — ${L3('vadītājs apstiprinās','руководитель подтвердит','the manager will approve')}</span></div>`:''}
+ ${D.ai&&(D.ai.note||D.val==null)?`<div class="u-note warn">${ico('alert',20)}<span>AI: ${D.ai.reading?esc(D.ai.reading):L3('rādījums nav salasāms','показание не читается','reading unreadable')}${D.ai.note?' — '+esc(D.ai.note):''}${D.val==null?'. '+L3('Ievadi rādījumu ar roku','Введите показание вручную','Enter the reading manually'):''}</span></div>`:''}
+ <div class="u-big rdbig"><div class="grow"><small>${L3('Rādījums','Показание','Reading')}</small><b id="bigv">${D.val==null?'—':fmt(D.val,m.kind)} ${u}</b><p id="st">${esc(stats(m,D.val,D))}</p></div>${D.thumb?`<img src="${D.thumb}" alt="${L3('Uzņemtā bilde','Снятое фото','Captured photo')}">`:''}</div>
+ <label class="u-field"><span>${D.manual?L3('Rādījums','Показание','Reading'):L3('Labot rādījumu','Исправить показание','Correct reading')}, ${u}</span><input id="val" class="u-input" inputmode="decimal" autocomplete="off" value="${D.val==null?'':fmt(D.val,m.kind).replace(/\s/g,' ')}" placeholder="${m.prev==null?L3('Rādījums','Показание','Reading'):fmt(m.prev,m.kind)}"></label>
  <div id="an">${anomHTML(an)}</div>
- <div id="noteb" style="${an?'':'display:none'}"><textarea id="note" placeholder="${L3('Piezīme vadītājam (piem. skaitītājs bojāts)','Заметка руководителю (напр. счётчик сломан)','Note for the manager (e.g. meter broken)')}">${esc(D.note||'')}</textarea>
-  <div class="card list" style="margin-top:12px"><button class="mrow" data-act="replaced"><span class="tile t36" style="background:var(--s2)">${ico('swap',18)}</span><b class="t15 grow">${L3('Skaitītājs nomainīts','Счётчик заменён','Meter replaced')}</b>${ico('chevR',18,'var(--i3)')}</button></div></div>
+ <label class="u-field"><span>${L3('Piezīme vadītājam','Заметка руководителю','Note for the manager')}</span><textarea id="note" class="u-input" rows="2" placeholder="${L3('Nav obligāti','Не обязательно','Optional')}">${esc(D.note||'')}</textarea></label>
+ ${D.newSn?'':`<button class="u-btn line" data-act="replaced" id="repl" style="${an?'':'display:none'}">${ico('swap',22)}${L3('Skaitītājs nomainīts','Счётчик заменён','Meter replaced')}</button>`}
  </div>
- <div class="cta">${nx?`<div class="row g6" style="justify-content:center"><span class="s13" style="font-weight:600">${L3('Pēc tam:','Далее:','Next:')}</span><b style="font-size:13px">${DZ()} ${esc(nx.apt)} · ${KIND[nx.kind].n}</b></div>`:''}
- <div class="row g8"><button class="circ" style="width:56px;height:56px" data-act="retake" aria-label="${L3('Pārfotografēt','Переснять','Retake')}">${ico('camera',20)}</button><button class="btn grow" id="ok" data-act="confirm" ${D.val==null?'disabled':''}>${an?ico('alert',18,'#fff',2.2)+L3('Saglabāt ar piezīmi','Сохранить с заметкой','Save with note'):L3('Apstiprināt un nākamais','Подтвердить и дальше','Confirm and next')+ico('chevR',18,'#fff',2.4)}</button></div></div>`;}
+ <div class="cta"><button class="u-btn green" id="ok" data-act="confirm" ${D.val==null?'disabled':''}>${okLbl(an)}</button></div>`;}
 function bindCheck(){const i=$('#val');if(!i)return;
  i.addEventListener('input',()=>{const m=METERS[S.draft.mid];const v=parseNum(i.value);S.draft.val=v;const an=v==null?null:anomaly(m,v);
-  $('#st').innerHTML=stats(m,v);$('#an').innerHTML=anomHTML(an);$('#noteb').style.display=an?'':'none';$('#rc').style.boxShadow=an?'inset 0 0 0 1.5px var(--errT)':'';
-  const b=$('#ok');b.disabled=v==null;b.innerHTML=an?ico('alert',18,'#fff',2.2)+L3('Saglabāt ar piezīmi','Сохранить с заметкой','Save with note'):L3('Apstiprināt un nākamais','Подтвердить и дальше','Confirm and next')+ico('chevR',18,'#fff',2.4);});
+  $('#st').textContent=stats(m,v,S.draft);$('#bigv').textContent=(v==null?'—':fmt(v,m.kind))+' '+KIND[m.kind].u;$('#an').innerHTML=anomHTML(an);const rp=$('#repl');if(rp)rp.style.display=an?'':'none';
+  const b=$('#ok');b.disabled=v==null;b.innerHTML=okLbl(an);});
  $('#note')?.addEventListener('input',e=>S.draft.note=e.target.value);
  if(S.draft.manual)setTimeout(()=>i.focus(),50);}
 
+/* sērijas nr. nesakrīt / jauns skaitītājs (Figma nav — tas pats stils) */
 function vMis(){
  const D=S.draft,o=obj(D.oid);
  const dig=s=>s.replace(/\D/g,'');const ds=dig(D.sn);
@@ -641,45 +682,42 @@ function vMis(){
  if(D.sel===undefined)D.sel=cands[0]?.m.id||null;
  const hl=(sn)=>{let j=0;return[...sn].map(c=>{if(!/\d/.test(c))return c;const bad=c!==ds[j++];return bad?`<em>${c}</em>`:c;}).join('');};
  return `<div class="scroll">
- ${head(meters(o).length?L3('Sērijas nr. nesakrīt','Серийный № не совпадает','Serial no. mismatch'):L3('Jauns skaitītājs','Новый счётчик','New meter'),o.addr,'obj')}
- <div class="photo">${D.thumb?`<img src="${D.thumb}" alt="${L3('Uzņemtā bilde','Снятое фото','Captured photo')}">`:''}<div class="box w" style="max-width:100%"><b style="font:700 18px var(--mono);color:#fff;word-break:break-all">${NR()} ${esc(D.sn)}</b></div><span class="pill" style="background:#f0b44c;color:#2a1c00">${L3('Drošums','Точность','Confidence')} ${D.conf}%</span>${D.val!=null?`<span class="m12" style="color:#b4bdb8">${L3('Rādījums','Показание','Reading')} ${esc(D.ai&&D.ai.reading||String(D.val))}</span>`:''}</div>
- <div class="card warnb" style="padding:16px"><div class="row" style="align-items:flex-start">${ico('alert',24,'var(--warnT)',2.2)}<div class="col grow" style="gap:4px"><b style="font-size:16px;font-weight:800">${ds?L3('Šāda skaitītāja objektā nav','Такого счётчика в объекте нет','No such meter in this property'):L3('Sērijas nr. nav salasāms','Серийный № не читается','Serial no. unreadable')}</b><span style="font-size:14px;font-weight:500;color:#5e4310">${ds?L3(`${esc(D.sn)} nav ${esc(o.addr)}. Kļūdains cipars, nomainīts vai vēl nereģistrēts skaitītājs?`,`${esc(D.sn)} нет в ${esc(o.addr)}. Ошибка в цифре, счётчик заменён или ещё не зарегистрирован?`,`${esc(D.sn)} is not at ${esc(o.addr)}. Wrong digit, replaced or not yet registered meter?`):L3('Izvēlies skaitītāju vai pārfotografē tuvāk sērijas numuram.','Выберите счётчик или переснимите ближе к серийному номеру.','Choose a meter or retake closer to the serial number.')}</span></div></div></div>
- <div class="row between"><b class="t15" style="font-weight:800">${L3('Līdzīgākie šajā objektā','Похожие в этом объекте','Most similar here')}</b><span class="s13">${L3('izvēlies','выберите','choose')}</span></div>
- <div class="card list" role="radiogroup">${cands.length?cands.map(({m,diff})=>`<button class="mrow ${D.sel===m.id?'on next':''}" role="radio" aria-checked="${D.sel===m.id}" data-act="sel" data-v="${m.id}"><span class="radio"></span><div class="col grow"><span class="sn">${hl(m.sn)}</span><span class="s12">${DZC()} ${esc(m.apt)} · ${KIND[m.kind].n} · ${diff===1?L3('1 cipars atšķiras','1 цифра отличается','1 digit differs'):diff+L3(' cipari',' цифры',' digits')}</span></div>${tile(m.kind,'t36')}</button>`).join(''):'<p class="s13" style="padding:14px">'+L3('Līdzīgu nav','Похожих нет','None similar')+'</p>'}</div>
- <button class="opt" data-act="addm">${ico('plus',20)}<span class="col grow"><span>${L3('Pievienot kā jaunu skaitītāju','Добавить как новый счётчик','Add as a new meter')}</span><span class="s12">${L3('Izvēlies dzīvokli un veidu','Выберите квартиру и тип','Choose apartment and type')}</span></span>${ico('chevR',18,'var(--i3)')}</button>
- <button class="opt" data-act="pick">${ico('list',20)}<span class="grow">${L3('Izvēlēties dzīvokli ar roku','Выбрать квартиру вручную','Choose apartment manually')}</span>${ico('chevR',18,'var(--i3)')}</button>
- <button class="opt" data-act="newmeter" ${D.sel?'':'disabled'}>${ico('swap',20)}<span class="col grow"><span>${L3('Nomainīts — reģistrēt jaunu','Заменён — зарегистрировать новый','Replaced — register new')}</span><span class="s12">${L3('Vadītājs apstiprinās','Руководитель подтвердит','Manager will approve')}</span></span>${ico('chevR',18,'var(--i3)')}</button>
- </div>
- <div class="cta"><div class="row g8"><button class="circ" style="width:56px;height:56px" data-act="retake" aria-label="${L3('Pārfotografēt','Переснять','Retake')}">${ico('camera',20)}</button><button class="btn grow" data-act="attach" ${D.sel?'':'disabled'}>${ico('check',18,'#fff',2.4)}${D.sel?`${L3('Piesaistīt','Привязать','Link')} ${DZ()} ${esc(METERS[D.sel].apt)}`:L3('Izvēlies skaitītāju','Выберите счётчик','Choose a meter')}</button></div></div>`;}
+ ${back(L3('Kamera','Камера','Camera'),'retake','')}
+ <div><h1 class="u-h1">${meters(o).length?L3('Sērijas nr. nesakrīt','Серийный № не совпадает','Serial no. mismatch'):L3('Jauns skaitītājs','Новый счётчик','New meter')}</h1><p class="u-sub">${esc(o.addr)} · ${NR()} ${esc(D.sn)} · ${L3('drošums','точность','confidence')} ${D.conf} %${D.val!=null?' · '+L3('rādījums ','показание ','reading ')+esc(D.ai&&D.ai.reading||String(D.val)):''}</p></div>
+ ${D.thumb?`<div class="u-photo" style="min-height:160px"><img src="${D.thumb}" alt="${L3('Uzņemtā bilde','Снятое фото','Captured photo')}"></div>`:''}
+ <div class="u-note warn">${ico('alert',20)}<span><b>${ds?L3('Šāda skaitītāja objektā nav.','Такого счётчика в объекте нет.','No such meter in this property.'):L3('Sērijas nr. nav salasāms.','Серийный № не читается.','Serial no. unreadable.')}</b> ${ds?L3('Kļūdains cipars, nomainīts vai vēl nereģistrēts skaitītājs?','Ошибка в цифре, счётчик заменён или ещё не зарегистрирован?','Wrong digit, replaced or not yet registered meter?'):L3('Izvēlies skaitītāju vai pārfotografē tuvāk sērijas numuram.','Выберите счётчик или переснимите ближе к серийному номеру.','Choose a meter or retake closer to the serial number.')}</span></div>
+ <div class="u-card" role="radiogroup" aria-label="${L3('Līdzīgākie šajā objektā','Похожие в этом объекте','Most similar here')}"><p class="u-cap">${L3('Līdzīgākie šajā objektā','Похожие в этом объекте','Most similar here')}</p>${cands.length?cands.map(({m,diff})=>`<button class="u-row ${D.sel===m.id?'on':''}" role="radio" aria-checked="${D.sel===m.id}" data-act="sel" data-v="${m.id}"><span class="radio"></span><span class="u-t"><b class="sn">${hl(m.sn)}</b><small>${DZC()} ${esc(m.apt)} · ${KIND[m.kind].n} · ${diff===1?L3('1 cipars atšķiras','1 цифра отличается','1 digit differs'):diff+L3(' cipari',' цифры',' digits')}</small></span></button>`).join(''):'<p class="u-sub" style="padding:0 0 14px">'+L3('Līdzīgu nav','Похожих нет','None similar')+'</p>'}</div>
+ <div class="u-card">
+ <button class="u-row" data-act="addm"><span class="u-t"><b>${L3('Pievienot kā jaunu skaitītāju','Добавить как новый счётчик','Add as a new meter')}</b><small>${L3('Izvēlies dzīvokli un veidu','Выберите квартиру и тип','Choose apartment and type')}</small></span>${ico('chevR',20,'var(--u-ink-3)')}</button>
+ <button class="u-row" data-act="pick"><span class="u-t"><b>${L3('Izvēlēties dzīvokli ar roku','Выбрать квартиру вручную','Choose apartment manually')}</b></span>${ico('chevR',20,'var(--u-ink-3)')}</button>
+ <button class="u-row" data-act="newmeter" ${D.sel?'':'disabled'}><span class="u-t"><b>${L3('Nomainīts — reģistrēt jaunu','Заменён — зарегистрировать новый','Replaced — register new')}</b><small>${L3('Vadītājs apstiprinās','Руководитель подтвердит','Manager will approve')}</small></span>${ico('chevR',20,'var(--u-ink-3)')}</button>
+ </div></div>
+ <div class="cta"><button class="u-btn" data-act="attach" ${D.sel?'':'disabled'}>${ico('check',22)}${D.sel?`${L3('Piesaistīt','Привязать','Link')} ${DZ()} ${esc(METERS[D.sel].apt)}`:L3('Izvēlies skaitītāju','Выберите счётчик','Choose a meter')}</button></div>`;}
 
+/* 20.5 Sūtīšanas rinda */
 function vQueue(){
- const items=[...DB.queue].reverse().slice(0,40);const w=DB.queue.filter(q=>q.st==='wait'||q.st==='send').length,e=DB.queue.filter(q=>q.st==='err').length,ok=DB.queue.filter(q=>q.st==='ok').length;
- return `<div class="scroll">
- <div><h1 style="font-size:32px">${L3('Sūtīšanas rinda','Очередь отправки','Send queue')}</h1><p class="sub">${L3('Šodien','Сегодня','Today')} · ${L3(DB.queue.length+' nolasījumi','Показаний: '+DB.queue.length,'Readings: '+DB.queue.length)}</p></div>
- ${(REAL?navigator.onLine:DB.online)?`<div class="card mint" style="padding:16px"><div class="row"><span class="circ" style="background:#fff;color:var(--okT)">${ico('cloud',20)}</span><div class="col grow"><b style="font-size:16px;font-weight:800">${L3('Savienojums ir','Связь есть','Online')}</b><span style="font-size:13px;font-weight:500;color:var(--i2)">${L3('Nolasījumi aizsūtās uzreiz.','Показания отправляются сразу.','Readings are sent right away.')}</span></div></div></div>`
- :`<div class="card dark" style="padding:16px"><div class="row"><span class="circ" style="background:#2a312e;color:#fff">${ico('cloudOff',20)}</span><div class="col grow"><b style="font-size:16px;font-weight:800">${L3('Nav savienojuma','Нет связи','Offline')}</b><span style="font-size:13px;font-weight:500;color:#b4bdb8">${L3(w+' nolasījumi saglabāti telefonā. Aizsūtīsies paši, kad būs internets.','Показаний в телефоне: '+w+'. Отправятся сами, когда будет интернет.','Readings saved on the phone: '+w+'. They will send when online.')}</span></div></div></div>`}
- <div class="row g8" style="align-items:stretch">${[[L3('Gaida','Ждут','Waiting'),w,'#fff','var(--ink)'],[L3('Kļūda','Ошибка','Error'),e,'var(--err)','var(--errT)'],[L3('Nosūtīti','Отправлено','Sent'),ok,'var(--mint)','var(--okT)']].map(([l,v,bg,fg])=>`<div class="stat" style="background:${bg};color:${fg};border-radius:18px;padding:12px 14px"><b style="font:800 24px Manrope">${v}</b><span style="font-size:12px;font-weight:700">${l}</span></div>`).join('')}</div>
- ${items.length?`<div class="card list">${items.map(q=>{const m=METERS[q.mid]||{apt:q.apt||'?',kind:KIND[q.kind]?q.kind:'cold'};return `<div class="mrow">${q.thumb?`<img src="${q.thumb}" alt="" style="width:38px;height:38px;border-radius:12px;object-fit:cover">`:tile(m.kind,'t36')}<div class="col grow"><b class="t14">${DZC()} ${esc(m.apt)} · ${KIND[m.kind].n}</b><span class="m12">${fmt(q.val,m.kind)} ${KIND[m.kind].u} · ${new Date(q.ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}</span>${q.st==='err'&&q.err?`<span class="s12" style="color:var(--errT)">${esc(q.err)}</span>`:''}</div>${q.st==='ok'?`<span class="pill p-ok">${ico('check',13,'currentColor',2.5)}${L3('Nosūtīts','Отправлено','Sent')}</span>`:q.st==='send'?`<span class="pill p-blue">${ico('refresh',13,'currentColor',2.5)}${L3('Sūta','Отправка','Sending')}</span>`:q.st==='err'?`<button class="pill p-err" data-act="retry" data-v="${q.id}">${ico('alert',13,'currentColor',2.5)}${L3('Atkārtot','Повторить','Retry')}</button>`:q.note?`<span class="pill p-warn">${ico('clock',13,'currentColor',2.5)}${L3('Ar piezīmi','С заметкой','With note')}</span>`:`<span class="pill p-s">${ico('clock',13,'currentColor',2.5)}${L3('Gaida','Ждёт','Waiting')}</span>`}</div>`;}).join('')}</div>`
- :`<div class="card" style="align-items:center;text-align:center;padding:28px">${ico('check',28,'var(--okT)')}<b class="t15">${L3('Rinda tukša','Очередь пуста','Queue empty')}</b><span class="s13">${L3('Nolasījumi parādīsies šeit, līdz tie aizsūtīti.','Показания будут здесь, пока не отправятся.','Readings appear here until they are sent.')}</span></div>`}
- </div>
- <div class="cta wt"><button class="btn" data-act="sync">${ico('refresh',18,'#fff',2.2)}${L3('Sūtīt tagad','Отправить сейчас','Send now')}</button>
- ${REAL?'':`<button class="s12" style="text-align:center;text-decoration:underline" data-act="online">${DB.online?L3('Simulēt bezsaisti','Имитировать офлайн','Simulate offline'):L3('Atjaunot savienojumu','Восстановить связь','Restore connection')}</button>`}</div>${tabs(2)}`;}
+ const items=[...DB.queue].reverse().slice(0,40),w=DB.queue.filter(q=>q.st==='wait'||q.st==='send').length,on=REAL?navigator.onLine:DB.online;
+ return `<div class="scroll">${appHead('queue',L3('Rinda','Очередь','Queue'))}
+ ${on?'':`<div class="u-note warn">${ico('cloudOff',20)}<span>${L3('Nav savienojuma — nosūtīsies pats','Нет связи — отправится само','Offline — will send by itself')}${w?' ('+w+')':''}</span></div>`}
+ ${items.length?`<div class="u-card">${items.map(q=>{const m=METERS[q.mid]||{apt:q.apt||'?',kind:KIND[q.kind]?q.kind:'cold',oid:q.oid};const o=obj(q.oid||m.oid);
+  const bd=q.st==='ok'?BADGE('ok',L3('Nosūtīts','Отправлено','Sent')):q.st==='send'?BADGE('info',L3('Sūta','Отправка','Sending')):q.st==='err'?`<button class="u-badge bad" data-act="retry" data-v="${q.id}" style="border:0;cursor:pointer">${L3('Kļūda · atkārtot','Ошибка · повторить','Error · retry')}</button>`:q.note?BADGE('warn',L3('Ar piezīmi','С заметкой','With note')):BADGE('',L3('Gaida','Ждёт','Waiting'));
+  return `<div class="u-row" style="cursor:default"><span class="u-t"><b>${o?esc(o.addr.split(',')[0])+' · ':''}${DZ()} ${esc(m.apt)}</b><small>${KIND[m.kind].n} · ${fmt(q.val,m.kind)} ${KIND[m.kind].u} · ${new Date(q.ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}${q.st==='err'&&q.err?' · '+esc(q.err):''}</small></span>${bd}</div>`;}).join('')}</div>`
+ :`<div class="u-card"><div class="u-row" style="cursor:default"><span class="u-t"><b>${L3('Rinda tukša','Очередь пуста','Queue empty')}</b><small>${L3('Nolasījumi parādīsies šeit, līdz tie aizsūtīti.','Показания будут здесь, пока не отправятся.','Readings appear here until they are sent.')}</small></span>${BADGE('ok',L3('Viss nosūtīts','Всё отправлено','All sent'))}</div></div>`}
+ ${COPY}</div>
+ <div class="cta"><button class="u-btn" data-act="sync">${ico('send',22)}${L3('Sūtīt tagad','Отправить сейчас','Send now')}</button></div>`;}
 
+/* 20.6 Kopsavilkums */
+function sumObj(){const LO=OBJECTS.filter(x=>!REAL||(x.loaded&&meters(x).length));return obj(S.oid)&&LO.includes(obj(S.oid))?obj(S.oid):LO[0];}
 function vSum(){
- const LO=OBJECTS.filter(x=>!REAL||(x.loaded&&meters(x).length)),o=obj(S.oid)&&LO.includes(obj(S.oid))?obj(S.oid):LO[0];
- if(!o)return `<div class="scroll"><div><h1 style="font-size:32px">${L3('Kopsavilkums','Итоги','Summary')}</h1><p class="sub">${monthLbl()}</p></div><div class="card" style="align-items:center;text-align:center;padding:28px"><span class="s13">${L3('Atver objektu ar skaitītājiem — šeit parādīsies tā kopsavilkums.','Откройте объект со счётчиками — здесь появятся его итоги.','Open a property with meters — its summary will appear here.')}</span></div></div>${tabs(3)}`;
- const ms=meters(o),d=ms.filter(isDone).length,pr=problems(o);
- return `<div class="scroll">
- <div><h1 style="font-size:32px">${L3('Kopsavilkums','Итоги','Summary')}</h1><p class="sub">${esc(o.addr)} · ${monthLbl()}</p></div>
- <div class="chips">${LO.map(x=>`<button class="chip ${x.id===o.id?'on':''}" data-act="sumobj" data-v="${x.id}">${esc(x.addr.split(',')[0].split(' / ')[0])}</button>`).join('')}</div>
- <div class="card acc" style="border-radius:28px"><div class="row between"><div class="col"><span class="lab" style="color:var(--accT)">${L3('Nolasīti','Снято','Read')}</span><div class="row g6" style="align-items:baseline"><span class="big" style="font-size:36px">${d}</span><span class="of">${L3('no','из','of')} ${ms.length}</span></div></div><span class="pill p-w">${Math.round(d/ms.length*100)}%</span></div>${bar(d/ms.length,'w')}</div>
- <div class="row g8" style="align-items:stretch">${Object.keys(KIND).map(k=>{const km=ms.filter(m=>m.kind===k);if(!km.length)return'';return `<div class="stat" style="background:#fff;border-radius:20px;gap:6px">${tile(k,'t30')}<b style="font:800 16px Manrope">${km.filter(isDone).length}/${km.length}</b><span class="l">${KIND[k].s}</span></div>`;}).join('')}</div>
- <div class="row between"><b class="t15" style="font-weight:800">${L3('Problēmas','Проблемы','Problems')}</b><span class="s13" style="font-weight:700">${pr.length}</span></div>
- ${pr.length?`<div class="card list">${pr.map(m=>{const r=DB.read[m.id];const [bg,ic,fg,txt,p]=DB.noacc[m.id]?['var(--warn)','key','var(--warnT)',L3('Nav piekļuves dzīvoklim','Нет доступа в квартиру','No access to apartment'),'<span class="pill p-warn">'+L3('Atkārtot','Повторить','Retry')+'</span>']:r.newSn?['var(--acc)','swap','var(--accT)',L3('Nomainīts · jauns ','Заменён · новый ','Replaced · new ')+esc(r.newSn),'<span class="pill p-acc">'+L3('Vadītājam','Руководителю','To manager')+'</span>']:['var(--err)','alert','var(--errT)',esc(r.note),'<span class="pill p-err">'+L3('Pārbaudīt','Проверить','Check')+'</span>'];
-  return `<button class="mrow" data-act="meter" data-v="${m.id}" data-o="${o.id}"><span class="tile t36" style="background:${bg}">${ico(ic,18,fg,2.2)}</span><div class="col grow"><b class="t14">${DZC()} ${esc(m.apt)} · ${KIND[m.kind].n}</b><span class="s12 ell">${txt}</span></div>${p}</button>`;}).join('')}</div>`
- :`<div class="card" style="align-items:center;padding:20px"><span class="s13">${L3('Problēmu nav','Проблем нет','No problems')}</span></div>`}
- </div>
- <div class="cta wt"><div class="row g8"><button class="btn light sm grow" data-act="csv">${ico('download',17,'currentColor',2.4)}Excel</button><button class="btn light sm grow" data-act="pdf">${ico('file',17,'currentColor',2.4)}${L3('PDF akts','PDF акт','PDF report')}</button><button class="btn sm grow" data-act="send">${ico('send',17,'#fff',2.4)}${L3('Nosūtīt','Отправить','Send')}</button></div></div>${tabs(3)}`;}
+ const o=sumObj();
+ if(!o)return `<div class="scroll">${appHead('sum',L3('Kopsavilkums','Итоги','Summary'))}<div class="u-note">${ico('building',20)}<span>${L3('Atver objektu ar skaitītājiem — šeit parādīsies tā kopsavilkums.','Откройте объект со счётчиками — здесь появятся его итоги.','Open a property with meters — its summary will appear here.')}</span></div>${COPY}</div>`;
+ const ms=meters(o),d=ms.filter(isDone).length,pr=problems(o),vad=pr.filter(m=>DB.read[m.id]&&DB.read[m.id].newSn).length,pb=pr.length-vad;
+ const K=(l,v,c,act)=>`<button class="u-kpi" ${act?`data-act="probs" data-v="${act}"`:'disabled'}><small>${l}</small><b class="${c}">${v}</b></button>`;
+ return `<div class="scroll">${appHead('sum',L3('Kopsavilkums','Итоги','Summary'))}
+ <div class="u-card"><button class="u-row" data-act="sumpick"><span class="u-t"><b>${esc(o.addr)}</b><small>${monthLbl()}</small></span>${ico('chevR',20,'var(--u-ink-3)')}</button></div>
+ <div class="u-kpis">${K(L3('Nolasīti','Снято','Read'),d,'')}${K(L3('Problēmas','Проблемы','Problems'),pb,pb?'warn':'',pb?'p':'')}${K(L3('Vadītājam','Руководителю','To manager'),vad,'',vad?'v':'')}${K(L3('Atlikuši','Осталось','Left'),ms.length-d,'')}</div>
+ ${COPY}</div>
+ <div class="cta"><div class="u-btns"><button class="u-btn line" data-act="csv">${ico('download',22)}Excel</button><button class="u-btn line" data-act="pdf">${ico('file',22)}${L3('PDF akts','PDF акт','PDF report')}</button></div><button class="u-btn green" data-act="send">${ico('send',22)}${L3('Nosūtīt','Отправить','Send')}</button></div>`;}
 
 /* ---------- imports (admins): Excel/CSV → skait_meter + iepriekšējais rādījums ---------- */
 const IFT={adrese:['Адрес','Address'],dz:['Квартира','Apartment'],veids:['Тип','Type'],radijums:['Последнее показание','Last reading'],datums:['Дата показания','Reading date'],vieta:['Место','Place'],nr:['Серийный №','Serial no.']};
@@ -731,12 +769,37 @@ function vImp(){const I=S.imp||{};
  ${c?`<div class="card ${c.added?'mint':'warnb'}" style="padding:16px;gap:6px"><b style="font-size:16px;font-weight:800">${L3('Pārbaude','Проверка','Check')}</b><span class="t14">${L3(`Pievienos ${c.added} skaitītājus · ${c.readings} rādījumus · ${c.skipped} jau ir`,`Будет добавлено счётчиков: ${c.added} · показаний: ${c.readings} · уже есть: ${c.skipped}`,`Will add meters: ${c.added} · readings: ${c.readings} · already exist: ${c.skipped}`)}</span>
   ${c.noAddr.length?`<span class="s13" style="color:#5e4310;margin-top:4px"><b>${L3('Adrese nav atrasta','Адрес не найден','Address not found')}</b> (${c.noAddr.reduce((a,x)=>a+x.n,0)} ${L3('rindas','строк','rows')}):</span>${c.noAddr.slice(0,12).map(x=>`<span class="s12">${esc(x.adrese)} · ${x.n}</span>`).join('')}`:''}
   ${c.bad.length?`<span class="s13" style="color:var(--errT);margin-top:4px"><b>${L3('Nepilnīgas rindas:','Неполные строки:','Incomplete rows:')}</b> ${c.bad.map(x=>x.rinda+' ('+esc(x.iemesls)+')').join(', ')}</span>`:''}</div>`:''}
- </div><div class="cta wt">${c&&c.added?`<button class="btn" data-act="impgo">${ico('check',18,'#fff',2.4)}${L3('Importēt '+c.added+' skaitītājus','Импортировать счётчиков: '+c.added,'Import meters: '+c.added)}</button>`:`<button class="btn" data-act="impcheck">${L3('Pārbaudīt','Проверить','Check')}</button>`}<button class="btn light sm" data-act="impnew">${L3('Cits fails','Другой файл','Another file')}</button></div>`;}
+ </div><div class="cta wt">${c&&c.added?`<button class="btn" data-act="impgo">${ico('check',18,'currentColor',2.4)}${L3('Importēt '+c.added+' skaitītājus','Импортировать счётчиков: '+c.added,'Import meters: '+c.added)}</button>`:`<button class="btn" data-act="impcheck">${L3('Pārbaudīt','Проверить','Check')}</button>`}<button class="btn light sm" data-act="impnew">${L3('Cits fails','Другой файл','Another file')}</button></div>`;}
 function bindImp(){if(S.imp&&S.imp.check){const sc=P.querySelector('.scroll');if(sc)sc.scrollTop=sc.scrollHeight;}$('#impf')?.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)impFile(f);});
  P.querySelectorAll('[data-imp]').forEach(x=>x.addEventListener('change',()=>{S.imp.map[x.dataset.imp]=x.value===''?'':+x.value;S.imp.check=null;render();}));}
 
 /* ---------- sheet ---------- */
+const SHB=(label,inner)=>`<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="${esc(label)}" data-stop><div class="grab"></div>${inner}</div></div>`;
+const SHT=t=>`<b style="font-size:20px;font-weight:800">${esc(t)}</b>`;
+const SHX=()=>`<button class="u-btn line" data-act="closesheet">${L3('Aizvērt','Закрыть','Close')}</button>`;
 function sheetHTML(){const sh=S.sheet;if(!sh)return'';
+ if(sh.t==='apt'){const o=obj(S.oid),a=o&&o.apts.find(x=>String(x.n)===String(sh.n));if(!a)return'';
+  return SHB(L3('Dzīvoklis','Квартира','Apartment'),`${SHT(L3('Dzīvoklis','Квартира','Apartment')+' '+a.n)}<div class="u-card">${a.meters.map(m=>{const r=DB.read[m.id];return `<button class="u-row" data-act="meter" data-v="${m.id}"><span class="u-t"><b>${KIND[m.kind].n}${m.place?' · '+esc(m.place):''}</b><small>${esc(m.sn)} · ${r?fmt(r.val,m.kind):fmt(m.prev,m.kind)} ${KIND[m.kind].u}</small></span>${mStatus(m)}</button>`;}).join('')}</div>${SHX()}`);}
+ if(sh.t==='objmenu'){const o=obj(S.oid);
+  return SHB(L3('Vēl','Ещё','More'),`${SHT(o?o.addr:'')}
+  <button class="opt" data-act="addnew">${ico('plus',22)}<span class="grow">${L3('Pievienot skaitītāju','Добавить счётчик','Add meter')}</span></button>
+  <button class="opt" data-act="freescan">${ico('camera',22)}<span class="col grow"><span>${L3('Skenēt jebkuru skaitītāju','Сканировать любой счётчик','Scan any meter')}</span><span class="s12">${L3('Atpazīst pēc svītrkoda','Распознаёт по штрихкоду','Recognised by barcode')}</span></span></button>
+  ${S.filter!=='all'?`<button class="opt" data-act="filter" data-v="all">${ico('list',22)}<span class="grow">${L3('Rādīt visus skaitītājus','Показать все счётчики','Show all meters')}</span></button>`:''}
+  ${o&&meters(o).some(m=>m.kind==='el')&&S.filter!=='el'?`<button class="opt" data-act="filter" data-v="el">${ico('zap',22)}<span class="grow">${L3('Tikai elektrība','Только электричество','Electricity only')}</span></button>`:''}
+  ${o&&meters(o).some(m=>m.kind==='heat')&&S.filter!=='heat'?`<button class="opt" data-act="filter" data-v="heat">${ico('flame',22)}<span class="grow">${L3('Tikai siltums','Только тепло','Heat only')}</span></button>`:''}
+  ${S.filter!=='prob'?`<button class="opt" data-act="filter" data-v="prob">${ico('alert',22)}<span class="grow">${L3('Tikai problēmas','Только проблемы','Problems only')}</span></button>`:''}
+  <button class="opt" data-act="go" data-v="sum">${ico('chart',22)}<span class="grow">${L3('Kopsavilkums','Итоги','Summary')}</span></button>${SHX()}`);}
+ if(sh.t==='cammenu'){const AI=S.cam.demo==='ai';
+  return SHB(L3('Vēl','Ещё','More'),`${SHT(L3('Kamera','Камера','Camera'))}
+  <button class="opt" data-act="manual">${ico('pen',22)}<span class="grow">${L3('Ievadīt ar roku','Ввести вручную','Enter manually')}</span></button>
+  ${AI?`<label class="opt" style="cursor:pointer">${ico('image',22)}<span class="grow">${L3('Izvēlēties bildi','Выбрать фото','Choose a photo')}</span><input type="file" accept="image/*" id="gal" hidden></label>`:''}
+  ${REAL?'':`<p class="u-cap" style="padding:6px 0 0">${L3('Testa vide: atpazīšana','Тест: распознавание','Test mode: recognition')}</p><div class="u-seg">${[['ai','AI'],['match',L3('Sakrīt','Совпадает','Match')],['mis',L3('Nesakrīt','Не совпадает','Mismatch')],['anom',L3('Anomālija','Аномалия','Anomaly')]].map(([k,l])=>`<button aria-pressed="${S.cam.demo===k}" data-act="demo" data-v="${k}">${l}</button>`).join('')}</div>
+  ${AI?'':`<div class="u-seg"><button aria-pressed="${!!S.cam.auto}" data-act="auto" data-v="1">${L3('Automātiski','Автоматически','Auto')}</button><button aria-pressed="${!S.cam.auto}" data-act="auto" data-v="0">${L3('Ar pogu','Кнопкой','By button')}</button></div>`}`}${SHX()}`);}
+ if(sh.t==='sumpick'){const LO=OBJECTS.filter(x=>!REAL||(x.loaded&&meters(x).length)),cur=sumObj();
+  return SHB(L3('Objekts','Объект','Property'),`${SHT(L3('Objekts','Объект','Property'))}<div class="u-card">${LO.map(x=>{const ms=meters(x),d=ms.filter(isDone).length;return `<button class="u-row" data-act="sumobj" data-v="${x.id}"><span class="u-t"><b>${esc(x.addr)}</b><small>${L3(`${d} no ${ms.length} nolasīti`,`Снято ${d} из ${ms.length}`,`${d} of ${ms.length} read`)}</small></span>${cur&&x.id===cur.id?ico('check',20,'var(--u-brand)',2.4):''}</button>`;}).join('')}</div>${REAL?`<p class="u-sub" style="margin:0">${L3('Šeit ir objekti, kurus šajā sesijā atvēri.','Здесь объекты, открытые в этом сеансе.','Properties opened in this session are listed here.')}</p>`:''}${SHX()}`);}
+ if(sh.t==='probs'){const o=sumObj();if(!o)return'';const pr=problems(o).filter(m=>{const r=DB.read[m.id];return sh.v==='v'?r&&r.newSn:!(r&&r.newSn);});
+  return SHB(L3('Problēmas','Проблемы','Problems'),`${SHT(sh.v==='v'?L3('Vadītājam','Руководителю','To manager'):L3('Problēmas','Проблемы','Problems'))}<div class="u-card">${pr.map(m=>{const r=DB.read[m.id];const [txt,b]=DB.noacc[m.id]?[L3('Nav piekļuves dzīvoklim','Нет доступа в квартиру','No access to apartment'),BADGE('warn',L3('Atkārtot','Повторить','Retry'))]:r.newSn?[L3('Nomainīts · jauns ','Заменён · новый ','Replaced · new ')+esc(r.newSn),BADGE('info',L3('Vadītājam','Руководителю','To manager'))]:[esc(r.note),BADGE('bad',L3('Pārbaudīt','Проверить','Check'))];
+   return `<button class="u-row" data-act="meter" data-v="${m.id}" data-o="${o.id}"><span class="u-t"><b>${DZC()} ${esc(m.apt)} · ${KIND[m.kind].n}</b><small>${txt}</small></span>${b}</button>`;}).join('')||'<p class="u-sub">'+L3('Problēmu nav','Проблем нет','No problems')+'</p>'}</div>${SHX()}`);}
  if(sh.t==='meter'){const m=METERS[sh.mid];const r=DB.read[m.id];
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="${L3('Skaitītājs','Счётчик','Meter')}" data-stop>
   <div class="grab"></div><div class="row">${tile(m.kind)}<div class="col grow"><b style="font-size:17px;font-weight:800">${DZC()} ${esc(m.apt)} · ${KIND[m.kind].n}</b><span class="m12">${esc(m.sn)} · ${m.prev==null?L3('jauns, bez iepriekšējā','новый, без предыдущего','new, no previous'):L3('iepr. ','пред. ','prev. ')+fmt(m.prev,m.kind)+' '+KIND[m.kind].u+' ('+m.prevDate+')'}</span></div></div>
@@ -751,14 +814,14 @@ function sheetHTML(){const sh=S.sheet;if(!sh)return'';
  if(sh.t==='newsn'){
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="${L3('Jauns skaitītājs','Новый счётчик','New meter')}" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">${L3('Skaitītājs nomainīts','Счётчик заменён','Meter replaced')}</b><span class="s13">${L3('Vecais','Старый','Old')}: ${esc(METERS[sh.mid].sn)}. ${L3('Jauno sērijas nr. apstiprinās vadītājs.','Новый серийный № подтвердит руководитель.','The manager will approve the new serial no.')}</span>
   <input id="newsn" class="card" style="padding:16px;font:700 18px var(--mono);outline:none" value="${esc(sh.sn||'')}" placeholder="${L3('Jaunais sērijas nr.','Новый серийный №','New serial no.')}" autocomplete="off">
-  <button class="btn" data-act="newsnok">${ico('check',18,'#fff',2.4)}${L3('Saglabāt','Сохранить','Save')}</button></div></div>`;}
+  <button class="btn" data-act="newsnok">${ico('check',18,'currentColor',2.4)}${L3('Saglabāt','Сохранить','Save')}</button></div></div>`;}
  if(sh.t==='addm'){const D=S.draft||{oid:sh.oid,sn:''},o=obj(D.oid),tg=METERS[D.target]||{apt:'',kind:'cold'};const kg=D.kindGuess&&KIND[D.kindGuess]?D.kindGuess:tg.kind;
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="${L3('Jauns skaitītājs','Новый счётчик','New meter')}" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">${L3('Jauns skaitītājs','Новый счётчик','New meter')} · ${esc(o.addr)}</b>
   <span class="fl">${L3('Dzīvoklis','Квартира','Apartment')}</span><input id="am_apt" class="card" style="padding:14px;font-size:16px;font-weight:700;outline:none" value="${esc(tg.apt)}" autocomplete="off">
   <span class="fl">${L3('Veids','Тип','Type')}</span><select id="am_kind">${Object.keys(KIND).map(k=>`<option value="${k}" ${k===kg?'selected':''}>${KIND[k].n}</option>`).join('')}</select>
   <span class="fl">${L3('Sērijas nr.','Серийный №','Serial no.')}</span><input id="am_sn" class="card" style="padding:14px;font:700 17px var(--mono);outline:none" value="${esc(nd(D.sn)?D.sn:'')}" autocomplete="off">
   ${REAL?'<span class="fl">'+L3('Vieta (nav obligāti)','Место (не обязательно)','Place (optional)')+'</span><input id="am_pl" class="card" style="padding:14px;font-size:16px;outline:none" placeholder="'+L3('piem. vannas istaba','напр. ванная','e.g. bathroom')+'" autocomplete="off">':''}
-  <button class="btn" data-act="addmok">${ico('check',18,'#fff',2.4)}${S.draft?L3('Pievienot un nolasīt','Добавить и снять','Add and read'):L3('Pievienot un skenēt','Добавить и сканировать','Add and scan')}</button></div></div>`;}
+  <button class="btn" data-act="addmok">${ico('check',18,'currentColor',2.4)}${S.draft?L3('Pievienot un nolasīt','Добавить и снять','Add and read'):L3('Pievienot un skenēt','Добавить и сканировать','Add and scan')}</button></div></div>`;}
  if(sh.t==='refs'){const L=sh.list||[];
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="${L3('AI paraugi','Образцы ИИ','AI samples')}" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">${L3('AI paraugi','Образцы ИИ','AI samples')}</b>
   <span class="s13">${L3('Kad apstiprini nolasījumu, bilde ar pareizo nr. un rādījumu kļūst par paraugu šim skaitītāju tipam (pa vienam katram ražotājam un veidam). AI to redz kopā ar katru jauno bildi un tāpēc zina, kur meklēt nr. un ciparus. Ja paraugs ir kļūdains, izņem to.','Когда вы подтверждаете показание, фото с правильным № и показанием становится образцом для этого типа счётчика (по одному на производителя и тип). ИИ видит его вместе с каждым новым фото и знает, где искать № и цифры. Если образец неверный — удалите его.','When you confirm a reading, the photo with the correct no. and reading becomes a sample for this meter type (one per manufacturer and type). The AI sees it with every new photo, so it knows where to look for the no. and digits. If a sample is wrong, remove it.')}</span>
@@ -782,11 +845,14 @@ function sheetHTML(){const sh=S.sheet;if(!sh)return'';
  return'';}
 
 /* ---------- navigācija ---------- */
-function go(v){if(v!=='cam')stopCam();S.view=v;S.sheet=null;render();}
+function go(v){if(v!=='cam')stopCam();S.view=v;S.sheet=null;render();const sc=P.querySelector('.scroll');if(sc)sc.scrollTop=0;}
+/* lapa; kamerā — bez kameras pārzīmēšanas */
+function showSheet(sh){S.sheet=sh;if(S.view==='cam'){P.querySelector('.sheetbg')?.remove();if(sh)P.insertAdjacentHTML('beforeend',sheetHTML());}else render();const d=P.querySelector('.sheet');if(d){d.tabIndex=-1;d.focus({preventScroll:true});}}
 function render(){
  const V={objs:vObjs,obj:vObj,cam:vCam,check:vCheck,mis:vMis,queue:vQueue,sum:vSum,imp:vImp}[S.view];
- document.querySelector('meta[name=theme-color]').content=S.view==='cam'?'#0d1210':'#f1f4f2';
- document.title=L3('Skaitītāju nolasīšana — prototips','Снятие показаний счётчиков','Meter readings');
+ const dk=document.documentElement.getAttribute('data-theme')==='dark';document.querySelector('meta[name=theme-color]').content=S.view==='cam'?'#17201c':S.view==='check'?(dk?'#151d1a':'#ffffff'):(dk?'#0b120f':'#f1f4f2');
+ document.title=L3('Skaitītāji','Счётчики','Meters');
+ P.className=S.view==='check'?'white':'';
  P.innerHTML=V()+sheetHTML();
  if(S.view==='cam')startCam();
  if(S.view==='check')bindCheck();
@@ -824,13 +890,13 @@ async function pumpReal(){if(pumping)return;const q=DB.queue.find(x=>x.st==='wai
 function pump(){if(REAL)return pumpReal();if(pumping||!DB.online)return;const q=DB.queue.find(x=>x.st==='wait'||x.st==='err');if(!q)return;pumping=true;q.st='send';save();if(S.view==='queue')render();
  setTimeout(()=>{q.st='ok';delete q.thumb;DB.read[q.mid]&&(DB.read[q.mid].sent=1);pumping=false;save();if(S.view==='queue'||S.view==='objs')render();pump();},700);}
 function csv(){
- const o=obj(S.oid)||OBJECTS[0];const rows=[['Objekts','Dzīvoklis','Veids','Sērijas nr.','Iepriekšējais','Iepr. datums','Rādījums','Patēriņš','Mērv.','Statuss','Piezīme','Laiks']];
+ const o=sumObj()||obj(S.oid)||OBJECTS[0];if(!o)return;const rows=[['Objekts','Dzīvoklis','Veids','Sērijas nr.','Iepriekšējais','Iepr. datums','Rādījums','Patēriņš','Mērv.','Statuss','Piezīme','Laiks']];
  meters(o).forEach(m=>{const r=DB.read[m.id];const c=r&&m.prev!=null?(m.kind==='el'?Math.round(r.val-m.prev):r3(r.val-m.prev)):null;
   rows.push([o.addr,String(m.apt),KIND[m.kind].lv,m.sn,fmt(m.prev,m.kind),m.prevDate,r?fmt(r.val,m.kind):'',c!=null?fmt(c,m.kind):'',KIND[m.kind].u,DB.noacc[m.id]?'Nav piekļuves':r?(r.newSn?'Nomainīts':r.note?'Anomālija':'Nolasīts'):'Nav nolasīts',r?(r.note||(r.newSn?'Jauns '+r.newSn:'')):'',r?new Date(r.ts).toLocaleString('lv-LV'):'']);});
  const s='﻿'+rows.map(r=>r.map(v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(';')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));a.download=`skaititaji-${o.addr.replace(/[^\p{L}\d]+/gu,'-')}-${monthKey()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast(L3('CSV lejupielādēts','CSV скачан','CSV downloaded'));}
 function pdf(){
- const o=obj(S.oid)||OBJECTS[0];const w=window.open('','_blank');if(!w)return toast(L3('Atļauj uznirstošos logus','Разрешите всплывающие окна','Allow pop-ups'));
+ const o=sumObj()||obj(S.oid)||OBJECTS[0];if(!o)return;const w=window.open('','_blank');if(!w)return toast(L3('Atļauj uznirstošos logus','Разрешите всплывающие окна','Allow pop-ups'));
  const tr=meters(o).map(m=>{const r=DB.read[m.id];return `<tr><td>${esc(m.apt)}</td><td>${KIND[m.kind].n}</td><td>${esc(m.sn)}</td><td>${fmt(m.prev,m.kind)}</td><td>${r?fmt(r.val,m.kind):'—'}</td><td>${r&&m.prev!=null?fmt(r.val-m.prev,m.kind):''}</td><td>${KIND[m.kind].u}</td><td>${DB.noacc[m.id]?L3('Nav piekļuves','Нет доступа','No access'):r?esc(r.note||r.newSn||''):''}</td></tr>`;}).join('');
  w.document.write(`<!doctype html><meta charset="utf-8"><title>${L3('Skaitītāju nolasīšanas akts','Акт снятия показаний счётчиков','Meter reading report')}</title><style>body{font:12px Manrope,Arial,sans-serif;margin:24px;color:#17201c}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cfd6d2;padding:5px 6px;text-align:left}th{background:#f1f4f2}</style><h1>${L3('Skaitītāju nolasīšanas akts','Акт снятия показаний счётчиков','Meter reading report')}</h1><div>${esc(o.addr)} · ${monthLbl()}</div><table><tr>${(LG()==='ru'?['Кв.','Тип','Серийный №','Пред.','Показание','Расход','Ед.','Заметка']:LG()==='en'?['Apt.','Type','Serial no.','Prev.','Reading','Usage','Unit','Note']:['Dz.','Veids','Sērijas nr.','Iepr.','Rādījums','Patēriņš','Mērv.','Piezīme']).map(h=>'<th>'+h+'</th>').join('')}</tr>${tr}</table><p style="margin-top:24px">${L3('Nolasīja','Снял','Read by')}: ____________________ &nbsp; ${L3('Paraksts','Подпись','Signature')}: ____________</p><p style="color:#6d7672">© VAITKEVIX</p><script>print()<\/script>`);w.document.close();}
 
@@ -842,22 +908,27 @@ P.addEventListener('click',e=>{
  switch(a){
  case 'go':if(v==='sum'&&!S.oid)S.oid=(OBJECTS.find(o=>!REAL||o.loaded)||{}).id||null;go(v);break;
  case 'obj':openObj(v);break;
- case 'filter':S.filter=v;render();break;
+ case 'filter':S.filter=S.filter===v&&v!=='all'?'all':v;S.sheet=null;render();break;
+ case 'apt':{const a=(obj(S.oid)||{apts:[]}).apts.find(x=>String(x.n)===v);if(!a)break;showSheet(a.meters.length===1?{t:'meter',mid:a.meters[0].id}:{t:'apt',n:v});break;}
+ case 'objmenu':showSheet({t:'objmenu'});break;
+ case 'cammenu':showSheet({t:'cammenu'});break;
+ case 'sumpick':showSheet({t:'sumpick'});break;
+ case 'probs':showSheet({t:'probs',v});break;
  case 'scan':scan();break;
- case 'meter':if(b.dataset.o)S.oid=b.dataset.o;S.sheet={t:'meter',mid:v};render();break;
- case 'closesheet':S.sheet=null;render();break;
+ case 'meter':if(b.dataset.o)S.oid=b.dataset.o;showSheet({t:'meter',mid:v});break;
+ case 'closesheet':showSheet(null);break;
  case 'scanm':S.oid=METERS[v].oid;openCam(v);break;
  case 'manualm':{const m=METERS[v];S.oid=m.oid;S.draft={oid:m.oid,mid:m.id,target:m.id,sn:m.sn,val:null,conf:100,manual:true,note:''};go('check');break;}
  case 'noacc':{const on=!DB.noacc[v];if(on)DB.noacc[v]=Date.now();else delete DB.noacc[v];save();S.sheet=null;render();if(REAL)api('noacc',{mid:v,on}).catch(e=>{toast(L3('Nav saglabāts: ','Не сохранено: ','Not saved: ')+e.message);if(on)delete DB.noacc[v];else DB.noacc[v]=1;save();render();});break;}
  case 'closecam':go(S.oid?'obj':'objs');break;
  case 'torch':{toggleTorch(b);break;}
- case 'demo':S.cam.demo=v;stopCam();S.cam.found=false;render();break;
- case 'auto':S.cam.auto=v==='1';P.querySelectorAll('.modes button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(S.cam.auto&&S.cam.found)camTimers.push(setTimeout(shoot,600));break;
+ case 'demo':S.cam.demo=v;stopCam();S.cam.found=false;S.sheet=null;render();break;
+ case 'auto':S.cam.auto=v==='1';showSheet(null);if(S.cam.auto&&S.cam.found)camTimers.push(setTimeout(shoot,600));break;
  case 'shoot':shoot();break;
  case 'liveresume':liveLoop();break;
- case 'liveredo':if(METERS[v]){S.cam.mid=v;const m=METERS[v],o=obj(m.oid),ct=P.querySelector('.ctitle');if(ct)ct.innerHTML=`<b>${esc(o.addr.split(',')[0])} · ${DZ()} ${esc(m.apt)}</b><span>${KIND[m.kind].n} · ${L3('nolasa vēlreiz','снимает ещё раз','reading again')}</span>`;liveStatus(livePill(L3('Nolasa vēlreiz…','Снимает ещё раз…','Reading again…')));if(!liveOn)liveLoop();}break;
+ case 'liveredo':if(METERS[v]){S.cam.mid=v;camTitle(L3('nolasa vēlreiz','снимает ещё раз','reading again'));liveStatus(livePill(L3('Nolasa vēlreiz…','Снимает ещё раз…','Reading again…')));if(!liveOn)liveLoop();}break;
  case 'manual':{const m=METERS[S.cam.mid];if(!m){toast(L3('Vispirms nofotografē vai pievieno skaitītāju','Сначала сфотографируйте или добавьте счётчик','Take a photo or add a meter first'));break;}stopCam();S.draft={oid:m.oid,mid:m.id,target:m.id,sn:m.sn,val:null,conf:100,manual:true,note:''};go('check');break;}
- case 'skip':{const m=METERS[S.cam.mid];if(!m)break;const nx=nextMeter(m.oid,m.id);if(nx){stopCam();openCam(nx.id);}else toast(L3('Citu nenolasītu nav','Других неснятых нет','No other unread meters'));break;}
+ case 'skip':{const m=METERS[S.cam.mid];if(!m){toast(L3('Rādi nākamo skaitītāju','Покажите следующий счётчик','Show the next meter'));break;}const nx=nextMeter(m.oid,m.id);if(!nx){toast(L3('Citu nenolasītu nav','Других неснятых нет','No other unread meters'));break;}if(S.cam.demo==='ai'){S.cam.mid=nx.id;camTitle();liveStatus(livePill(L3('Nākamais: ','Следующий: ','Next: ')+DZ()+' '+esc(nx.apt)+' · '+KIND[nx.kind].n));}else{stopCam();openCam(nx.id);}break;}
  case 'retake':openCam(S.draft.target||S.draft.mid,S.draft.oid);break;
  case 'confirm':confirm();break;
  case 'replaced':S.sheet={t:'newsn',mid:S.draft.mid,sn:''};render();break;
@@ -882,11 +953,11 @@ P.addEventListener('click',e=>{
  case 'sync':if(REAL){DB.queue.forEach(x=>{if(x.st==='err'){x.st='wait';delete x.hard;}});save();pump();toast(qPending()?L3('Sūta…','Отправка…','Sending…'):L3('Viss jau nosūtīts','Всё уже отправлено','Everything already sent'));break;}if(!DB.online)toast(L3('Nav savienojuma — aizsūtīsies vēlāk','Нет связи — отправится позже','Offline — will send later'));else{pump();toast(qPending()?L3('Sūta…','Отправка…','Sending…'):L3('Viss jau nosūtīts','Всё уже отправлено','Everything already sent'));}break;
  case 'online':DB.online=!DB.online;save();S.sheet=null;render();toast(DB.online?L3('Savienojums atjaunots — sūta rindu','Связь восстановлена — отправляет очередь','Back online — sending queue'):L3('Bezsaiste: nolasījumi paliek telefonā','Офлайн: показания остаются в телефоне','Offline: readings stay on the phone'));pump();break;
  case 'retry':{const q=DB.queue.find(x=>x.id===v);if(q){q.st='wait';delete q.hard;save();pump();render();}break;}
- case 'sumobj':S.oid=v;render();break;
+ case 'sumobj':S.oid=v;S.sheet=null;render();break;
  case 'csv':csv();break;
  case 'pdf':pdf();break;
  case 'send':toast(REAL?L3('Rādījumi jau ir serverī — Mājas lietā redzami pie objekta','Показания уже на сервере — видны в «Деле дома» у объекта','Readings are already on the server — visible in Building file for the property'):L3('Prototipā netiek sūtīts — būs e-pasts pārvaldniekam','В прототипе не отправляется — будет e-mail управляющему','Not sent in the prototype — there will be an e-mail to the manager'));break;
- case 'menu':S.sheet={t:'menu'};render();break;
+ case 'menu':showSheet({t:'menu'});break;
  case 'refs':openRefs();break;
  case 'review':openReview();break;
  case 'refdel':api('refdel',{id:v}).then(()=>{toast(L3('Paraugs izņemts','Образец удалён','Sample removed'));openRefs();}).catch(e=>toast(e.message));break;
@@ -902,10 +973,12 @@ P.addEventListener('click',e=>{
  case 'impsample':impSample();break;
  }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render();}if(e.key==='Enter'&&S.view==='check'&&e.target.id==='val'){e.preventDefault();confirm();}});
+P.addEventListener('change',e=>{if(e.target.id!=='gal')return;const f=e.target.files&&e.target.files[0];showSheet(null);if(!f)return;const r=new FileReader();r.onload=()=>shrink(r.result,1600,.85).then(shootAI);r.readAsDataURL(f);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){showSheet(null);}if(e.key==='Enter'&&S.view==='check'&&e.target.id==='val'){e.preventDefault();confirm();}});
 window.addEventListener('online',()=>{if(REAL)pump();});
 if(window.SHI)SHI.on(()=>render());   // valodas maiņa bez pārlādes
 render();pump();if(REAL)bootReal();
 </script>
+<script src="https://vaitkevix.cloud/sh/api/apv.js" defer></script>
 </body>
 </html>
