@@ -34,14 +34,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .sub{font-size:15px;font-weight:500;color:var(--i2);margin-top:4px}
 .row{display:flex;align-items:center;gap:12px;min-width:0}
-.between{justify-content:space-between}
-.g6{gap:6px}.g8{gap:8px}.wrap{flex-wrap:wrap}
 .grow{flex:1;min-width:0}
 .col{display:flex;flex-direction:column;gap:2px;min-width:0}
 .card{background:var(--s);border:1px solid var(--u-line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .card.list{padding:6px;gap:2px;border-radius:16px}
-.acc{background:var(--acc)}.mint{background:var(--mint)}.warnb{background:var(--warn)}.errb{background:var(--err)}.dark{background:var(--u-dark);color:var(--u-on-dark)}
-.lab{font-size:13px;font-weight:700}
+.mint{background:var(--mint)}.warnb{background:var(--warn)}.errb{background:var(--err)}.dark{background:var(--u-dark);color:var(--u-on-dark)}
 .big{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .of{font-size:17px;font-weight:700;color:var(--i2)}
 .t15{font-size:15px;font-weight:700}.t14{font-size:14px;font-weight:700}
@@ -51,7 +48,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0}
 .pill svg{flex-shrink:0}
-.p-ok{background:var(--mint);color:var(--okT)}.p-err{background:var(--err);color:var(--errT)}.p-warn{background:var(--warn);color:var(--warnT)}.p-acc{background:var(--acc);color:var(--accT)}.p-s{background:var(--s2);color:var(--i2)}.p-w{background:#fff;color:var(--ink)}.p-ink{background:var(--ink);color:#fff}.p-blue{background:var(--blue);color:var(--blueT)}
+.p-ok{background:var(--mint);color:var(--okT)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:0 18px;font-size:18px;font-weight:800;background:var(--u-dark);color:var(--u-on-dark);min-height:60px;transition:transform .12s}
 .btn:active{transform:scale(.97)}
 .btn.light{background:var(--u-surf);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
@@ -59,40 +56,22 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .btn[disabled]{opacity:.45}
 .circ{width:44px;height:44px;border-radius:999px;background:var(--u-surf);color:var(--u-ink);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .tile{width:42px;height:42px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.tile.t36{width:36px;height:36px;border-radius:12px}.tile.t30{width:30px;height:30px;border-radius:10px}
-.bar{height:8px;border-radius:4px;background:var(--s2);overflow:hidden;flex:1}
-.bar>i{display:block;height:100%;border-radius:4px;background:var(--ink)}
-.bar.w{background:#fff;height:10px}
+.tile.t36{width:36px;height:36px;border-radius:12px}
 .search{display:flex;align-items:center;gap:10px;background:var(--u-surf);border:1px solid var(--u-line);border-radius:12px;padding:0 16px;min-height:52px;color:var(--i3)}
 .search:focus-within{outline:2px solid var(--u-brand);outline-offset:1px}
 .search input{flex:1;min-width:0;padding:13px 0;font-size:16px;font-weight:600;color:var(--ink);outline:none}
 .search input::placeholder{color:var(--u-ink-3)}
-.objc{text-align:left;width:100%}
-.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:700;white-space:nowrap}
-.chip.on{background:var(--ink);color:#fff}
 .mrow{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;text-align:left;width:100%}
 .mrow.next{background:var(--acc)}
 .mrow:active{background:var(--s2)}
-.tabs{display:flex;justify-content:space-between;align-items:flex-start;background:#fff;border-top:1px solid var(--line);padding:10px 22px calc(10px + env(safe-area-inset-bottom))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--i3);min-width:64px;position:relative}
-.tab .ib{padding:4px 14px;border-radius:999px;display:flex}
-.tab.on{color:var(--ink);font-weight:700}.tab.on .ib{background:var(--acc)}
+.tab.on{color:var(--ink);font-weight:700}
 .tab .scan{width:46px;height:46px;border-radius:999px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center}
-.badge{position:absolute;top:-4px;right:8px;background:var(--errT);color:#fff;font-size:10px;font-weight:800;border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:flex;align-items:center;justify-content:center}
-.stat{flex:1;background:var(--s2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.stat b{font-family:var(--mono);font-size:15px;font-weight:700}
-.stat .l{font-size:11px;font-weight:700;color:var(--i3)}
-.stat .u{font-size:11px;font-weight:600;color:var(--i3)}
 .digits{display:flex;gap:3px}
 .digits span{width:28px;height:40px;border-radius:4px;background:#121614;color:#fff;font:700 24px/40px var(--mono);text-align:center}
 .digits span.r{background:#b3261e}
 .photo{background:#2b302d;border-radius:24px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden}
 .photo img{width:100%;max-height:150px;object-fit:cover;border-radius:14px}
-.box{border:2.5px solid #7fd1ae;background:rgba(127,209,174,.1);border-radius:10px;padding:8px}
-.box.w{border-color:#f0b44c;background:rgba(240,180,76,.12)}
-.readinp{font:700 40px/1.1 var(--mono);letter-spacing:-.03em;width:100%;outline:none;background:transparent}
 .radio{width:22px;height:22px;border-radius:999px;box-shadow:inset 0 0 0 2px #c3cac6;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .on .radio{background:var(--ink);box-shadow:none}.on .radio:after{content:'';width:8px;height:8px;border-radius:9px;background:#fff}
 .sn{font:700 16px var(--mono)}.sn em{font-style:normal;color:var(--errT)}
@@ -165,6 +144,11 @@ button.u-note{font:inherit;font-weight:700;text-align:left}
 html[data-theme=dark] .tile{filter:brightness(.85)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{background:#fff}}
+/* vecā UI atlikumi */
+.fl{font:800 15px/1.3 var(--u-font);color:var(--u-ink-2);margin:4px 0 -4px}
+select,input#am_apt,input#am_sn,input#am_pl,input#newsn{min-height:58px;flex:none;border-radius:12px;border:1px solid var(--u-line);background:var(--u-field);box-shadow:none;color:var(--u-ink)}
+input#am_apt:focus,input#am_sn:focus,input#am_pl:focus,input#newsn:focus,select:focus{outline:2px solid var(--u-brand);outline-offset:1px}
+.pill{border-radius:8px}.sheet{border-radius:16px 16px 0 0}
 </style>
 </head>
 <body class="u-app">
@@ -177,7 +161,6 @@ const L3=(lv,ru,en)=>{const l=LG();return l==='ru'?ru:l==='en'?en:lv;};
 const LOC=()=>({ru:'ru-RU',en:'en-GB'})[LG()]||'lv-LV';
 const PLN=(n,lv,ru,en)=>{const l=LG(),a=n%10,b=n%100;if(l==='ru')return n+' '+(a===1&&b!==11?ru[0]:a>=2&&a<=4&&(b<12||b>14)?ru[1]:ru[2]);if(l==='en')return n+' '+(n===1?en[0]:en[1]);return n+' '+(a===1&&b!==11?lv[0]:lv[1]);};
 const DZ=()=>L3('dz.','кв.','apt.'),DZC=()=>L3('Dz.','Кв.','Apt.'),NR=()=>L3('Nr.','№','No.');
-const nDz=n=>LG()==='lv'?n+' dzīvokļi':PLN(n,[],['квартира','квартиры','квартир'],['apartment','apartments']);
 const nSk=n=>LG()==='lv'?n+' skaitītāji':PLN(n,[],['счётчик','счётчика','счётчиков'],['meter','meters']);
 /* ---------- ikonas (tikai SVG) ---------- */
 const IC={search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',chevR:'<path d="m9 18 6-6-6-6"/>',chevL:'<path d="m15 18-6-6 6-6"/>',drop:'<path d="M12 2.7s-6 6.4-6 11.3a6 6 0 0 0 12 0C18 9.1 12 2.7 12 2.7z"/>',flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.4 1.2 1.3 2.3 2.5 2.8z"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',check:'<path d="M20 6 9 17l-5-5"/>',alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',cloudOff:'<path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2"/><path d="M21.5 15.8A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 9.4 5.2"/>',cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',swap:'<path d="M16 3h5v5"/><path d="M21 3l-7 7"/><path d="M8 21H3v-5"/><path d="m3 21 7-7"/>',hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',trend:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',plus:'<path d="M12 5v14M5 12h14"/>',dots:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
@@ -185,7 +168,6 @@ const ico=(n,s=20,c='currentColor',w=2)=>`<svg width="${s}" height="${s}" viewBo
 const MON=['janvāris','februāris','marts','aprīlis','maijs','jūnijs','jūlijs','augusts','septembris','oktobris','novembris','decembris'];
 const monthLbl=()=>{const d=new Date();return (LG()==='lv'?MON[d.getMonth()]:new Intl.DateTimeFormat(LOC(),{month:'long'}).format(d))+' '+d.getFullYear();};
 const monthKey=()=>new Date().toISOString().slice(0,7);
-const pr1=n=>LG()==='lv'?n+(n%10===1&&n%100!==11?' problēma':' problēmas'):PLN(n,[],['проблема','проблемы','проблем'],['problem','problems']);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- skaitītāju veidi ---------- */
@@ -274,7 +256,6 @@ const meters=o=>o.apts.flatMap(a=>a.meters);
 const isDone=m=>!!DB.read[m.id];
 const nextMeter=(oid,after)=>{const ms=meters(obj(oid)).filter(m=>!isDone(m)&&!DB.noacc[m.id]);if(after){const i=ms.findIndex(m=>m.id===after);if(i>=0)ms.splice(i,1);}return ms[0]||null;};
 const problems=o=>meters(o).filter(m=>(DB.read[m.id]&&(DB.read[m.id].note||DB.read[m.id].newSn))||DB.noacc[m.id]);
-const qFor=oid=>DB.queue.filter(q=>q.oid===oid&&q.st!=='ok');
 const qPending=()=>DB.queue.filter(q=>q.st!=='ok').length;
 
 /* ---------- palīgi ---------- */
@@ -282,7 +263,6 @@ const $=s=>document.querySelector(s);
 const P=$('#phone');
 let toastT;
 function toast(t){clearTimeout(toastT);P.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;P.appendChild(d);toastT=setTimeout(()=>d.remove(),2200);}
-const bar=(f,cls='')=>`<div class="bar ${cls}"><i style="width:${Math.max(3,Math.round(f*100))}%"></i></div>`;
 const IN_FRAME=(()=>{try{return window.top!==window;}catch(e){return true;}})();
 const BACK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
 /* «‹ Atpakaļ» (Figma: teksts ar bultu); data-act/v kā citām pogām */
@@ -814,14 +794,14 @@ function sheetHTML(){const sh=S.sheet;if(!sh)return'';
   <div class="card list">${meters(o).map(m=>`<button class="mrow" data-act="pickm" data-v="${m.id}">${tile(m.kind,'t36')}<div class="col grow"><b class="t14">${DZC()} ${esc(m.apt)} · ${KIND[m.kind].n}</b><span class="m12">${esc(m.sn)}</span></div>${isDone(m)?'<span class="pill p-ok">'+L3('Nolasīts','Снято','Read')+'</span>':''}</button>`).join('')}</div></div></div>`;}
  if(sh.t==='newsn'){
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="${L3('Jauns skaitītājs','Новый счётчик','New meter')}" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">${L3('Skaitītājs nomainīts','Счётчик заменён','Meter replaced')}</b><span class="s13">${L3('Vecais','Старый','Old')}: ${esc(METERS[sh.mid].sn)}. ${L3('Jauno sērijas nr. apstiprinās vadītājs.','Новый серийный № подтвердит руководитель.','The manager will approve the new serial no.')}</span>
-  <input id="newsn" class="card" style="padding:16px;font:700 18px var(--mono);outline:none" value="${esc(sh.sn||'')}" placeholder="${L3('Jaunais sērijas nr.','Новый серийный №','New serial no.')}" autocomplete="off">
+  <input id="newsn" class="card" style="padding:16px;font:700 18px var(--mono)" value="${esc(sh.sn||'')}" placeholder="${L3('Jaunais sērijas nr.','Новый серийный №','New serial no.')}" autocomplete="off">
   <button class="btn" data-act="newsnok">${ico('check',18,'currentColor',2.4)}${L3('Saglabāt','Сохранить','Save')}</button></div></div>`;}
  if(sh.t==='addm'){const D=S.draft||{oid:sh.oid,sn:''},o=obj(D.oid),tg=METERS[D.target]||{apt:'',kind:'cold'};const kg=D.kindGuess&&KIND[D.kindGuess]?D.kindGuess:tg.kind;
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="${L3('Jauns skaitītājs','Новый счётчик','New meter')}" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">${L3('Jauns skaitītājs','Новый счётчик','New meter')} · ${esc(o.addr)}</b>
-  <span class="fl">${L3('Dzīvoklis','Квартира','Apartment')}</span><input id="am_apt" class="card" style="padding:14px;font-size:16px;font-weight:700;outline:none" value="${esc(tg.apt)}" autocomplete="off">
+  <span class="fl">${L3('Dzīvoklis','Квартира','Apartment')}</span><input id="am_apt" class="card" style="padding:14px;font-size:16px;font-weight:700" value="${esc(tg.apt)}" autocomplete="off">
   <span class="fl">${L3('Veids','Тип','Type')}</span><select id="am_kind">${Object.keys(KIND).map(k=>`<option value="${k}" ${k===kg?'selected':''}>${KIND[k].n}</option>`).join('')}</select>
-  <span class="fl">${L3('Sērijas nr.','Серийный №','Serial no.')}</span><input id="am_sn" class="card" style="padding:14px;font:700 17px var(--mono);outline:none" value="${esc(nd(D.sn)?D.sn:'')}" autocomplete="off">
-  ${REAL?'<span class="fl">'+L3('Vieta (nav obligāti)','Место (не обязательно)','Place (optional)')+'</span><input id="am_pl" class="card" style="padding:14px;font-size:16px;outline:none" placeholder="'+L3('piem. vannas istaba','напр. ванная','e.g. bathroom')+'" autocomplete="off">':''}
+  <span class="fl">${L3('Sērijas nr.','Серийный №','Serial no.')}</span><input id="am_sn" class="card" style="padding:14px;font:700 17px var(--mono)" value="${esc(nd(D.sn)?D.sn:'')}" autocomplete="off">
+  ${REAL?'<span class="fl">'+L3('Vieta (nav obligāti)','Место (не обязательно)','Place (optional)')+'</span><input id="am_pl" class="card" style="padding:14px;font-size:16px" placeholder="'+L3('piem. vannas istaba','напр. ванная','e.g. bathroom')+'" autocomplete="off">':''}
   <button class="btn" data-act="addmok">${ico('check',18,'currentColor',2.4)}${S.draft?L3('Pievienot un nolasīt','Добавить и снять','Add and read'):L3('Pievienot un skenēt','Добавить и сканировать','Add and scan')}</button></div></div>`;}
  if(sh.t==='refs'){const L=sh.list||[];
   return `<div class="sheetbg" data-act="closesheet"><div class="sheet" role="dialog" aria-label="${L3('AI paraugi','Образцы ИИ','AI samples')}" data-stop><div class="grab"></div><b style="font-size:17px;font-weight:800">${L3('AI paraugi','Образцы ИИ','AI samples')}</b>
