@@ -2,7 +2,7 @@
 <html lang="lv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f1f4f2">
 <title>Skaitītāji</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -149,6 +149,11 @@ select,input#am_apt,input#am_sn,input#am_pl,input#newsn{min-height:58px;flex:non
 input#am_apt:focus,input#am_sn:focus,input#am_pl:focus,input#newsn:focus,select:focus{outline:2px solid var(--u-brand);outline-offset:1px}
 .pill{border-radius:8px}.sheet{border-radius:16px 16px 0 0}
 </style>
+<!--SH-NOZOOM--><style>html{touch-action:manipulation}@media (max-width:820px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]),select,textarea{font-size:16px!important}}</style>
+<script>/* Bez pietuvināšanas (iOS Safari ignorē user-scalable); kartes (.leaflet-container) un [data-zoomable] netiek aiztikti. © VAITKEVIX */
+(function(){if(window.__shNz)return;window.__shNz=1;function ok(e){var t=e.target;return t&&t.closest&&t.closest('.leaflet-container,[data-zoomable]')}
+['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){if(!ok(e))e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!ok(e))e.preventDefault()},{passive:false})})();</script><!--/SH-NOZOOM-->
 </head>
 <body class="u-app">
 <div id="phone"></div>
